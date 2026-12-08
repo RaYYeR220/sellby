@@ -17,7 +17,10 @@ import type { ModelArtifact } from "./model/artifact.ts";
 import type { NeighborRow } from "./model/neighbors.ts";
 import { neighborPool } from "./model/train.ts";
 import { createPush } from "./push/fcm.ts";
-import { createRecorder } from "./recorder/recorder.ts";
+import { createRecorder, type Predictor } from "./recorder/recorder.ts";
+import { predict } from "./model/logistic.ts";
+import { commitClosedHours } from "./eval/commit.ts";
+import { postMemo } from "./chain/memo.ts";
 import { createVerdictService } from "./verdict/service.ts";
 import { createWatcher } from "./watch/watcher.ts";
 
@@ -65,7 +68,14 @@ function neighborsFor(b: AgeBucket): NeighborRow[] {
 
 const verdicts = createVerdictService({ cg, db, model: () => ({ artifact, neighbors: neighborsFor }) });
 const push = createPush(cfg.fcmCredentialsPath, log);
-const recorder = createRecorder({ cg, db, log });
+const predictor: Predictor = (bucket, x) => {
+  const m = artifact?.ageBuckets[bucket];
+  if (!artifact || !m) return null;
+  const p = predict(m, x);
+  const label = p >= artifact.thresholds.likelyDead ? "likely_dead" : p >= artifact.thresholds.coinFlip ? "coin_flip" : "holding_up";
+  return { p, label, modelHash: artifact.sha256 };
+};
+const recorder = createRecorder({ cg, db, predictor, log });
 
 // ---- stream (Analyst key) or polling fallback ----
 let stream: CgStream | null = null;
@@ -130,7 +140,21 @@ if (!process.env.SESSION_SECRET && !existsSync(secretPath)) {
 }
 const secret = process.env.SESSION_SECRET || readFileSync(secretPath, "utf8").trim();
 
-const serverWallet = existsSync(cfg.serverKeypairPath) ? String((await loadSigner(cfg.serverKeypairPath)).address) : (process.env.SERVER_WALLET ?? "");
+const signer = existsSync(cfg.serverKeypairPath) ? await loadSigner(cfg.serverKeypairPath) : null;
+const serverWallet = signer ? String(signer.address) : (process.env.SERVER_WALLET ?? "");
+
+// ---- hourly pre-registration commitments during the eval window ----
+if (signer && process.env.EVAL_FROM && process.env.EVAL_TO) {
+  const window = { from: process.env.EVAL_FROM, to: process.env.EVAL_TO };
+  let committing = false;
+  setInterval(() => {
+    if (committing) return;
+    committing = true;
+    void commitClosedHours({ db, window, now: Date.now(), post: (memo) => postMemo(cfg.rpcUrl, signer, memo), log })
+      .catch((e) => log(`commit: ${(e as Error).message}`))
+      .finally(() => (committing = false));
+  }, 5 * 60e3);
+}
 const rpc = createRpc(cfg.rpcUrl);
 
 const app = createApp({

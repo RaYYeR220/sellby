@@ -47,6 +47,10 @@ CREATE TABLE IF NOT EXISTS invoices (
 );
 CREATE TABLE IF NOT EXISTS commitments (id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, payload TEXT NOT NULL, tx_sig TEXT, at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS credit_log (day TEXT PRIMARY KEY, used INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS predictions (
+  snapshot_id INTEGER PRIMARY KEY, model_hash TEXT NOT NULL, p REAL NOT NULL, label TEXT NOT NULL,
+  features_sha256 TEXT NOT NULL, at TEXT NOT NULL
+);
 `;
 
 export interface PoolRow {
@@ -144,7 +148,7 @@ export function openDb(path: string) {
          VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(pool, age_bucket) DO NOTHING`,
         s.pool, s.mint, s.age_bucket, s.taken_at, s.price_usd, s.reserve_usd, s.features_json, s.raw_json ?? null,
       );
-      return Number(r.lastInsertRowid);
+      return r.changes ? Number(r.lastInsertRowid) : 0;
     },
 
     /** Snapshots that need checkpoint `offset` now (within a 6 h grace window). */
@@ -274,6 +278,24 @@ export function openDb(path: string) {
       run(`INSERT INTO commitments (kind, payload, tx_sig, at) VALUES (?,?,?,?)`, kind, payload, txSig, iso(nowMs));
     },
     commitments: () => q<{ kind: string; payload: string; tx_sig: string | null; at: string }>(`SELECT kind, payload, tx_sig, at FROM commitments ORDER BY id`),
+
+    insertPrediction(r: { snapshot_id: number; model_hash: string; p: number; label: string; features_sha256: string; at: string }) {
+      run(
+        `INSERT INTO predictions (snapshot_id, model_hash, p, label, features_sha256, at) VALUES (?,?,?,?,?,?) ON CONFLICT(snapshot_id) DO NOTHING`,
+        r.snapshot_id, r.model_hash, r.p, r.label, r.features_sha256, r.at,
+      );
+    },
+    /** Eval leaves for snapshots taken in [from, to): bucket, min reserve, with their stored prediction. */
+    predictedSnapshots: (bucket: AgeBucket, from: string, to: string, minReserveUsd: number) =>
+      q<{ id: number; pool: string; mint: string; taken_at: string; reserve_usd: number | null; p: number; label: string; features_sha256: string; model_hash: string }>(
+        `SELECT s.id, s.pool, s.mint, s.taken_at, s.reserve_usd, pr.p, pr.label, pr.features_sha256, pr.model_hash
+         FROM snapshots s JOIN predictions pr ON pr.snapshot_id = s.id
+         WHERE s.age_bucket = ? AND s.taken_at >= ? AND s.taken_at < ? AND COALESCE(s.reserve_usd, 0) >= ?
+         ORDER BY s.taken_at, s.id`,
+        bucket, from, to, minReserveUsd,
+      ),
+    hasCommitment: (kind: string, key: string) =>
+      Boolean(one<{ n: number }>(`SELECT COUNT(*) AS n FROM commitments WHERE kind = ? AND payload LIKE ?`, kind, `%:${key}:%`)?.n),
 
     creditsFor: (day: string) => one<{ used: number }>(`SELECT used FROM credit_log WHERE day = ?`, day)?.used ?? 0,
     setCredits(day: string, used: number) {

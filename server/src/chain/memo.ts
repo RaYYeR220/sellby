@@ -18,6 +18,10 @@ export function modelMemo(sha256: string, thr: { likelyDead: number; coinFlip: n
   return `sellby:v1:model:${sha256}:thr:${thr.likelyDead.toFixed(2)}/${thr.coinFlip.toFixed(2)}:window:${window.from.slice(0, 10)}/${window.to.slice(0, 10)}`;
 }
 
+export function hourMemo(hourKey: string, n: number, root: string): string {
+  return `sellby:v1:hour:${hourKey}:n:${n}:root:${root}`;
+}
+
 export function dayMemo(day: string, n: number, root: string): string {
   return `sellby:v1:day:${day}:n:${n}:root:${root}`;
 }

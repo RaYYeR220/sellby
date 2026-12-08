@@ -2,7 +2,8 @@ import { CgBudgetExceeded, CgNotFound, CgRateLimited, type Cg } from "../cg/clie
 import { num, type PoolResource, type TokenInfoAttrs } from "../cg/types.ts";
 import type { NewTokenEvent } from "../cg/ws.ts";
 import { AGE_BUCKETS, AGE_SECONDS, OFFSETS, OFFSET_SECONDS, type AgeBucket, type Db } from "../db/db.ts";
-import { extractFeatures } from "../model/features.ts";
+import { createHash } from "node:crypto";
+import { extractFeatures, type FeatureVector } from "../model/features.ts";
 
 export const BONDING_DEXES = new Set([
   "pump-fun",
@@ -32,9 +33,13 @@ export interface TickReport {
   paused: boolean;
 }
 
+export type Predictor = (bucket: AgeBucket, x: FeatureVector) => { p: number; label: string; modelHash: string } | null;
+
 export interface RecorderDeps {
   cg: Cg;
   db: Db;
+  /** Frozen model: every snapshot gets its prediction stored at snapshot time (pre-registration). */
+  predictor?: Predictor;
   now?: () => number;
   log?: (msg: string) => void;
 }
@@ -48,7 +53,7 @@ function chunk<T>(xs: T[], size: number): T[][] {
   return out;
 }
 
-export function createRecorder({ cg, db, now = Date.now, log = () => {} }: RecorderDeps) {
+export function createRecorder({ cg, db, predictor, now = Date.now, log = () => {} }: RecorderDeps) {
   let pausedUntil = 0;
   let running = false;
 
@@ -111,16 +116,28 @@ export function createRecorder({ cg, db, now = Date.now, log = () => {} }: Recor
       const lp = bucket === "30m" ? await lpRemoved1h(row.pool, dex, t) : null;
       const ageSec = (t - Date.parse(row.created_at)) / 1000;
       const features = extractFeatures({ poolAttrs: res.attributes, tokenInfo: info, lpRemovedUsd1h: lp, ageSec, dex });
-      db.insertSnapshot({
+      const featuresJson = JSON.stringify(features);
+      const snapshotId = db.insertSnapshot({
         pool: row.pool,
         mint: row.mint,
         age_bucket: bucket,
         taken_at: iso(t),
         price_usd: num(res.attributes.base_token_price_usd),
         reserve_usd: num(res.attributes.reserve_in_usd),
-        features_json: JSON.stringify(features),
+        features_json: featuresJson,
         raw_json: JSON.stringify({ pool: res.attributes, info, lpRemovedUsd1h: lp, dex }),
       });
+      const pred = snapshotId ? predictor?.(bucket, features) : null;
+      if (snapshotId && pred) {
+        db.insertPrediction({
+          snapshot_id: snapshotId,
+          model_hash: pred.modelHash,
+          p: pred.p,
+          label: pred.label,
+          features_sha256: createHash("sha256").update(featuresJson).digest("hex"),
+          at: iso(t),
+        });
+      }
       taken++;
     }
     return { taken, skipped };
