@@ -1,0 +1,17 @@
+[Unit]
+Description=Sellby API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=sellby
+WorkingDirectory=/opt/sellby/server
+EnvironmentFile=/etc/sellby/sellby.env
+ExecStart=/usr/bin/node --no-warnings --import tsx src/main.ts
+Restart=always
+RestartSec=5
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

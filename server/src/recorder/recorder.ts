@@ -16,6 +16,9 @@ export const BONDING_DEXES = new Set([
   "heaven",
 ]);
 
+/** Polling discovery skips pools born with less than this in them (dust); WS discovery snapshots everything. */
+export const MIN_DISCOVERY_RESERVE_USD = 1000;
+
 /** Pools where CoinGecko reports liquidity events (Solana only). */
 export const LP_EVENT_DEXES = new Set(["pumpswap", "meteora-damm-v2"]);
 
@@ -159,6 +162,7 @@ export function createRecorder({ cg, db, now = Date.now, log = () => {} }: Recor
         const dex = idTail(p.relationships?.dex?.data?.id);
         const mint = idTail(p.relationships?.base_token?.data?.id);
         if (!mint || BONDING_DEXES.has(dex)) continue;
+        if ((num(p.attributes.reserve_in_usd) ?? 0) < MIN_DISCOVERY_RESERVE_USD) continue;
         discover({ pool: p.attributes.address, mint, dex, createdAt: p.attributes.pool_created_at, source: "poll:new_pools" });
         added++;
       }

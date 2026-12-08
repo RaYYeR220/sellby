@@ -38,7 +38,7 @@ export function lifeWords(l: MedianLife): string {
 export const T = {
   liquidityLow: (usd: number) => `Only ${fmtUsd(usd)} of liquidity backs this token.`,
   liquidity: (usd: number) => `${fmtUsd(usd)} of liquidity in its main pool.`,
-  traders: (n: number) => `${n} different wallet${n === 1 ? "" : "s"} traded it in the last hour.`,
+  traders: (n: number) => (n === 0 ? "Nobody traded it in the last hour." : `${n} different wallet${n === 1 ? "" : "s"} traded it in the last hour.`),
   sellersWin: (r: number) => `Sellers outnumber buyers ${fmtRatio(r)}:1 over the last hour.`,
   buyersWin: (r: number) => `Buyers outnumber sellers ${fmtRatio(r)}:1 over the last hour.`,
   top10: (pct: number) => `The top 10 holders, the pool included, own ${fmtPct(pct)} of the supply.`,

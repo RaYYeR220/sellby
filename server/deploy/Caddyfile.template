@@ -1,0 +1,5 @@
+{$SELLBY_HOST} {
+	encode gzip
+	header Access-Control-Allow-Origin *
+	reverse_proxy 127.0.0.1:8080
+}
