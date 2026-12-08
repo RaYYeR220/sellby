@@ -117,6 +117,12 @@ export function openDb(path: string) {
       );
     },
     getPool: (pool: string) => one<PoolRow>(`SELECT * FROM pools WHERE pool = ?`, pool),
+    updatePoolMeta(pool: string, dex: string, symbol?: string | null, name?: string | null) {
+      run(`UPDATE pools SET dex = ?, symbol = COALESCE(?, symbol), name = COALESCE(?, name) WHERE pool = ?`, dex, symbol ?? null, name ?? null, pool);
+    },
+    deletePool(pool: string) {
+      run(`DELETE FROM pools WHERE pool = ?`, pool);
+    },
     poolCount: () => one<{ n: number }>(`SELECT COUNT(*) AS n FROM pools`)!.n,
 
     /** Pools whose `bucket` snapshot is due at `nowMs` and not yet taken (created no earlier than `maxLateSec` ago past due). */
