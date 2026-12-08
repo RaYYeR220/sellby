@@ -51,7 +51,7 @@ describe("siws", () => {
     const { kp, address } = await keypair();
     const siws = createSiws(() => Date.parse("2026-12-09T10:00:00Z"));
     const input = siws.payload("sellby.app");
-    const msg = createSignInMessage({ ...input, address });
+    const msg = createSignInMessage({ ...input, domain: input.domain!, address });
     const sig = await signBytes(kp.privateKey, msg);
     const result = { publicKey: address, signedMessage: Buffer.from(msg).toString("base64"), signature: Buffer.from(sig).toString("base64") };
     const first = siws.verify(input, result);
@@ -62,7 +62,7 @@ describe("siws", () => {
     const { kp, address } = await keypair();
     const siws = createSiws();
     const input = siws.payload("sellby.app");
-    const other = createSignInMessage({ ...input, address, statement: "something else" });
+    const other = createSignInMessage({ ...input, domain: input.domain!, address, statement: "something else" });
     const sig = await signBytes(kp.privateKey, other);
     const r = siws.verify(input, { publicKey: address, signedMessage: Buffer.from(other).toString("base64"), signature: Buffer.from(sig).toString("base64") });
     expect(r.ok).toBe(false);
