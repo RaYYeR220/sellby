@@ -214,6 +214,12 @@ export function openDb(path: string) {
         from, to,
       ),
 
+    recentVerdicts: (limit = 40) =>
+      q<{ payload_json: string }>(
+        `SELECT payload_json FROM verdicts WHERE label IN ('likely_dead','coin_flip','holding_up') ORDER BY id DESC LIMIT ?`,
+        limit,
+      ).map((r) => JSON.parse(r.payload_json) as unknown),
+
     upsertUser(wallet: string, nowMs: number) {
       run(`INSERT INTO users (wallet, created_at) VALUES (?, ?) ON CONFLICT(wallet) DO NOTHING`, wallet, iso(nowMs));
     },

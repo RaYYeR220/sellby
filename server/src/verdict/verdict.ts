@@ -1,4 +1,5 @@
 import type { Receipt } from "../cg/client.ts";
+import type { Label, Reason, Tone, Verdict } from "../contract.ts";
 import { num, type PoolAttrs, type TokenInfoAttrs } from "../cg/types.ts";
 import type { AgeBucket } from "../db/db.ts";
 import { bucketForAge, type ModelArtifact } from "../model/artifact.ts";
@@ -8,50 +9,14 @@ import { contributions, predict, standardize } from "../model/logistic.ts";
 import { neighborsSurvival, survivalDots, type NeighborRow, type Survival } from "../model/neighbors.ts";
 import { T } from "./sentences.ts";
 
-export type Label = "likely_dead" | "coin_flip" | "holding_up" | "established" | "unrated";
-export type Tone = "bad" | "warn" | "good" | "neutral";
-
-export interface Reason {
-  id: string;
-  sentence: string;
-  tone: Tone;
-  metric: string;
-  value: number;
-  receiptId: string;
-}
-
-export interface Verdict {
-  mint: string;
-  pool: string;
-  symbol: string;
-  name: string;
-  label: Label;
-  p: number | null;
-  headline: string;
-  sellBy: { medianLife: Survival["medianLife"]; alive24: number; n: number } | null;
-  survivalDots: Array<number | null>;
-  reasons: Reason[];
-  checklist: {
-    authorityFlagged: boolean | null;
-    fullFlagged: boolean | null;
-    items: Array<{ name: "mint_authority" | "freeze_authority" | "top10_under_30" | "creator_under_10"; pass: boolean | null }>;
-  };
-  exit: { sellUsdAt5pct: number; sentence: string };
-  priceUsd: number | null;
-  reserveUsd: number | null;
-  ageSec: number;
-  ageBucket: AgeBucket | null;
-  modelHash: string | null;
-  receipts: Receipt[];
-  attribution: string;
-  createdAt: string;
-}
+export type { Label, Reason, Tone, Verdict } from "../contract.ts";
 
 export interface VerdictInput {
   mint: string;
   pool: string;
   symbol: string;
   name: string;
+  imageUrl?: string | null;
   dex: string;
   ageSec: number;
   poolAttrs: PoolAttrs;
@@ -232,6 +197,7 @@ export function buildVerdict(inp: VerdictInput, ctx: ModelContext): Verdict {
     pool: inp.pool,
     symbol: inp.symbol,
     name: inp.name,
+    imageUrl: inp.imageUrl ?? null,
     label,
     p,
     headline,
