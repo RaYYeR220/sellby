@@ -33,7 +33,6 @@ export interface ModelContext {
 
 export const ATTRIBUTION = "Data by CoinGecko API";
 const ESTABLISHED_AGE_SEC = 7 * 86400;
-const ESTABLISHED_RESERVE_USD = 5_000_000;
 
 /** USD of base token sellable before a constant-product pool's price falls 5 % (half the reserve is the quote side). */
 export function sellUsdAt5pct(reserveUsd: number): number {
@@ -154,7 +153,8 @@ export function buildVerdict(inp: VerdictInput, ctx: ModelContext): Verdict {
   let bucket: AgeBucket | null = null;
   let contrib: Partial<Record<FeatureName, number>> = {};
 
-  if (inp.ageSec > ESTABLISHED_AGE_SEC || (reserve ?? 0) >= ESTABLISHED_RESERVE_USD) {
+  // Pool reserves are easy to fake on brand-new tokens, so "established" means old, or listed on CoinGecko itself.
+  if (inp.ageSec > ESTABLISHED_AGE_SEC || Boolean(inp.tokenInfo?.coingecko_coin_id)) {
     label = "established";
   } else if (art) {
     bucket = bucketForAge(inp.ageSec, Object.keys(art.ageBuckets) as AgeBucket[]);

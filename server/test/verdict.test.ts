@@ -71,6 +71,12 @@ describe("buildVerdict", () => {
     expect(v.p).toBeNull();
   });
 
+  it("treats a CoinGecko-listed token as established but not a huge young pool", () => {
+    expect(buildVerdict(input({ tokenInfo: { ...info, coingecko_coin_id: "bonk" } }), ctx(0.9)).label).toBe("established");
+    const fake = { ...poolAttrs, reserve_in_usd: "42440569" };
+    expect(buildVerdict(input({ poolAttrs: fake, ageSec: 4 * 3600 }), ctx(0.9)).label).toBe("likely_dead");
+  });
+
   it("is 'unrated' with no model, and never prints null or NaN", () => {
     const v = buildVerdict(input(), { artifact: null, neighbors: () => [] });
     expect(v.label).toBe("unrated");

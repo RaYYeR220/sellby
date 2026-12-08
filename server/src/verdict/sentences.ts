@@ -51,6 +51,6 @@ export const T = {
   checklistPasses: () => `A standard rug checklist passes it: mint and freeze authority are off.`,
   headlineDying: (n: number, life: MedianLife) => `Half of the ${n} tokens most like this were gone within ${lifeWords(life)}.`,
   headlineAlive: (alive: number, n: number) => `${alive} of the ${n} tokens most like this were still trading a day later.`,
-  headlineEstablished: () => `Outside the model: this token is more than a week old or has deep liquidity.`,
+  headlineEstablished: () => `Outside the model: this token is more than a week old or already listed on CoinGecko.`,
   headlineUnrated: () => `Not enough history yet to compare this token with others its age.`,
 };
