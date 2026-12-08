@@ -48,5 +48,6 @@ export function survivalOf(deadAt: Array<Offset | null>): Survival {
 
 /** Seconds-to-death per neighbour for the app's dot field (null = alive after 24 h). */
 export function survivalDots(s: Survival): Array<number | null> {
-  return s.deadAt.map((d) => (d === null ? null : OFFSET_SECONDS[d]));
+  const dead = s.deadAt.filter((d): d is Offset => d !== null).map((d) => OFFSET_SECONDS[d]).sort((a, b) => a - b);
+  return [...dead, ...s.deadAt.filter((d) => d === null).map(() => null)];
 }
