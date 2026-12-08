@@ -1,0 +1,28 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite-*
+data/
+dist/
+coverage/
+*.log
+# app build output
+app/android/
+app/ios/
+app/.expo/
+*.apk
+*.aab
+*.keystore
+*.jks
+google-services.json
+keys/
+# working files
+design/
+mockups/
+variants/
+ui-prototypes/
+.claude/
+.remember/
+.vercel/
