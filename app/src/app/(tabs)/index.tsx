@@ -1,13 +1,14 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
+import { useQuery } from '@tanstack/react-query'
 import * as Clipboard from 'expo-clipboard'
 import { router, useFocusEffect } from 'expo-router'
 import { useCallback, useState } from 'react'
 import { ActivityIndicator, StyleSheet, Text, TextInput, View } from 'react-native'
 
-import { ApiError } from '@/api/client'
+import { api, ApiError } from '@/api/client'
 import { recentChecks, type RecentCheck } from '@/features/recent/recent'
 import { looksLikeToken, openFromText } from '@/features/sellby/open-resolution'
-import { fmtWhen } from '@/ui/format'
+import { dexName, fmtAge, fmtUsd, fmtWhen } from '@/ui/format'
 import { Button, Foot, ListCard, ListRow, Note, Tap } from '@/ui/kit'
 import { SectionTitle, TabScreen } from '@/ui/screen'
 import { TokenMark } from '@/ui/token-mark'
@@ -24,6 +25,8 @@ export default function CheckScreen() {
   const [busy, setBusy] = useState<string | null>(null)
   const [hint, setHint] = useState<string | null>(null)
   const [recent, setRecent] = useState<RecentCheck[]>([])
+  const fresh = useQuery({ queryKey: ['fresh'], queryFn: api.fresh, refetchInterval: 60_000 })
+  const launches = (fresh.data?.items ?? []).slice(0, 6)
 
   useFocusEffect(
     useCallback(() => {
@@ -150,6 +153,38 @@ export default function CheckScreen() {
         </>
       ) : null}
 
+      {launches.length ? (
+        <>
+          <SectionTitle>New on Solana</SectionTitle>
+          <Text style={[type.small, styles.sectNote]}>Launched in the last 6 hours and still holding $5k or more half an hour in.</Text>
+          <ListCard>
+            {launches.map((l, i) => {
+              const age = (Date.now() - Date.parse(l.createdAt)) / 1000
+              return (
+                <ListRow
+                  key={l.pool}
+                  first={i === 0}
+                  onPress={() => router.push({ pathname: '/verdict/[mint]', params: { mint: l.mint, pool: l.pool } })}
+                  accessibilityLabel={`Check $${l.symbol || '?'}, ${fmtAge(age)}, ${fmtUsd(l.reserveUsdAt30m)} in the pool at 30 minutes`}
+                >
+                  <TokenMark symbol={l.symbol ?? '?'} seed={l.mint} />
+                  <View style={styles.rowText}>
+                    <Text style={type.tk} numberOfLines={1}>
+                      ${l.symbol || '?'}
+                    </Text>
+                    <Text style={type.meta} numberOfLines={1}>
+                      {fmtAge(age)} · {dexName(l.dex)}
+                    </Text>
+                  </View>
+                  <Text style={type.rowLabel}>{fmtUsd(l.reserveUsdAt30m)}</Text>
+                  <Ionicons name="chevron-forward" size={16} color={color.muted} />
+                </ListRow>
+              )
+            })}
+          </ListCard>
+        </>
+      ) : null}
+
       <View style={{ marginTop: 2 }}>
         <Foot />
       </View>
@@ -205,4 +240,5 @@ const styles = StyleSheet.create({
   },
   clipGoText: { fontFamily: font.uiSemi, fontSize: 14, color: color.card },
   rowText: { flex: 1, gap: 4, minWidth: 0 },
+  sectNote: { marginTop: -4, marginHorizontal: 4 },
 })

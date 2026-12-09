@@ -168,3 +168,15 @@ export const SwapBody = z.object({
   fraction: z.number().positive().max(1).optional(),
 });
 export const ConfirmBody = z.object({ invoiceId: z.string(), signature: z.string() });
+
+/** GET /v1/fresh: tokens launched in the last 6 hours that still held $5k+ in the pool at 30 minutes. */
+export interface FreshLaunch {
+  mint: string;
+  pool: string;
+  symbol: string | null;
+  name: string | null;
+  dex: string;
+  createdAt: string;
+  reserveUsdAt30m: number;
+  priceUsdAt30m: number | null;
+}

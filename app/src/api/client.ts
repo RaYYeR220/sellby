@@ -1,6 +1,7 @@
 import Constants from 'expo-constants'
 import { createMMKV } from 'react-native-mmkv'
 import type {
+  FreshLaunch,
   Commitment,
   HoldingsResponse,
   InvoiceResponse,
@@ -66,6 +67,7 @@ export const api = {
   verdict: (mint: string, pool?: string) =>
     call<VerdictResponse>(`/v1/verdict/${mint}${pool ? `?pool=${pool}` : ''}`),
   recent: () => call<{ items: unknown[] }>('/v1/recent'),
+  fresh: () => call<{ items: FreshLaunch[]; attribution: string }>('/v1/fresh'),
   siwsPayload: () => call<Record<string, string>>('/v1/auth/siws-payload'),
   siws: (input: Record<string, unknown>, result: { publicKey: string; signedMessage: string; signature: string }) =>
     call<SessionResponse>('/v1/auth/siws', { method: 'POST', body: JSON.stringify({ input, result }) }),
