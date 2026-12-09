@@ -73,6 +73,23 @@ describe("api", () => {
     expect(j.verdict.reasons.length).toBeGreaterThan(0);
   });
 
+  it("lists tokens launched in the last hours that still had $5k+ in the pool at 30 minutes, newest first", async () => {
+    const { app, db } = harness();
+    const snap = (pool: string, mint: string, created: string, reserve: number) => {
+      db.upsertPool({ pool, mint, dex: "pumpswap", created_at: created, symbol: pool.slice(0, 3), name: null, source: "graduated" }, NOW);
+      db.insertSnapshot({ pool, mint, age_bucket: "30m", taken_at: new Date(Date.parse(created) + 1800e3).toISOString(), price_usd: 0.001, reserve_usd: reserve, features_json: "{}" });
+    };
+    snap("AAApool", "AAAmint", "2026-12-09T09:00:00Z", 12_000);
+    snap("BBBpool", "BBBmint", "2026-12-09T08:00:00Z", 2_000); // under the $5k universe
+    snap("CCCpool", "CCCmint", "2026-12-09T08:30:00Z", 7_500);
+    snap("DDDpool", "DDDmint", "2026-12-08T20:00:00Z", 50_000); // older than 6 h
+    const r = await app.request("/v1/fresh");
+    const body = (await r.json()) as { items: Array<{ mint: string; symbol: string; reserveUsdAt30m: number; createdAt: string }>; attribution: string };
+    expect(body.items.map((i) => i.mint)).toEqual(["AAAmint", "CCCmint"]);
+    expect(body.items[0]).toMatchObject({ symbol: "AAA", reserveUsdAt30m: 12_000, createdAt: "2026-12-09T09:00:00Z", dex: "pumpswap" });
+    expect(body.attribution).toBe("Data by CoinGecko API");
+  });
+
   it("rejects a bad mint and protected routes without a session", async () => {
     const { app } = harness();
     expect((await app.request("/v1/verdict/0xabc")).status).toBe(400);

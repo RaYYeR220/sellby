@@ -23,7 +23,7 @@ import {
   type SwapBuildResponse,
 } from "../contract.ts";
 import type { Db } from "../db/db.ts";
-import type { Scorecard } from "../eval/scorecard.ts";
+import { MIN_RESERVE_USD, type Scorecard } from "../eval/scorecard.ts";
 import { resolve } from "../resolve/resolve.ts";
 import type { VerdictService } from "../verdict/service.ts";
 import { ATTRIBUTION } from "../verdict/verdict.ts";
@@ -110,6 +110,16 @@ export function createApp(d: AppDeps) {
   });
 
   app.get("/v1/recent", (c) => c.json({ items: d.db.recentVerdicts(40), attribution: ATTRIBUTION }));
+
+  // New tokens worth a look: launched in the last 6 hours and still holding $5k+ at 30 minutes (the scorecard's universe).
+  app.get("/v1/fresh", (c) => {
+    const since = new Date(d.now() - 6 * 3600e3).toISOString();
+    const items = d.db.freshLaunches(since, MIN_RESERVE_USD, 20).map((r) => ({
+      mint: r.mint, pool: r.pool, symbol: r.symbol, name: r.name, dex: r.dex, createdAt: r.created_at,
+      reserveUsdAt30m: r.reserve_usd, priceUsdAt30m: r.price_usd,
+    }));
+    return c.json({ items, attribution: ATTRIBUTION });
+  });
 
   // ---- auth ----
   app.get("/v1/auth/siws-payload", (c) => c.json(d.siws.payload(d.siwsDomain)));
