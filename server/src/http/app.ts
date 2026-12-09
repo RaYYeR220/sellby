@@ -113,7 +113,7 @@ export function createApp(d: AppDeps) {
 
   // New tokens worth a look: launched in the last 6 hours and still holding $5k+ at 30 minutes (the scorecard's universe).
   app.get("/v1/fresh", (c) => {
-    const since = new Date(d.now() - 6 * 3600e3).toISOString();
+    const since = new Date(now() - 6 * 3600e3).toISOString();
     const items = d.db.freshLaunches(since, MIN_RESERVE_USD, 20).map((r) => ({
       mint: r.mint, pool: r.pool, symbol: r.symbol, name: r.name, dex: r.dex, createdAt: r.created_at,
       reserveUsdAt30m: r.reserve_usd, priceUsdAt30m: r.price_usd,
