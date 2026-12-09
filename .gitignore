@@ -23,8 +23,6 @@ design/
 mockups/
 variants/
 ui-prototypes/
-.claude/
-.remember/
 .vercel/
 
 # General Sans (ITF Free Font License) may be embedded in the app but not redistributed: fetched by scripts/fetch-fonts.mjs
