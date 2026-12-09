@@ -11,7 +11,13 @@
         "android.permission.SYSTEM_ALERT_WINDOW"
       ],
       "package": "app.sellby",
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "googleServicesFile": "./google-services.json",
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.VIBRATE"
+      ]
     },
     "experiments": {
       "reactCompiler": true,
@@ -43,7 +49,49 @@
         }
       ],
       "expo-status-bar",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-share-intent",
+        {
+          "androidIntentFilters": [
+            "text/*",
+            "image/*"
+          ],
+          "disableIOS": true
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#121210",
+          "defaultChannel": "alarms"
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Sellby uses the camera to scan token QR codes.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "react-native-android-widget",
+        {
+          "widgets": [
+            {
+              "name": "SellbyLedger",
+              "label": "Sellby",
+              "minWidth": "250dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 2,
+              "description": "What passing saved you, and the latest exit alarm",
+              "previewImage": "./assets/images/widget-preview.png",
+              "updatePeriodMillis": 1800000
+            }
+          ]
+        }
+      ]
     ],
     "scheme": "sellby",
     "slug": "sellby",

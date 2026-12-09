@@ -1,62 +1,60 @@
 import '../global.css'
 
-import Ionicons from '@expo/vector-icons/Ionicons'
-import { Tabs } from 'expo-router/js-tabs'
-import { AppProviders } from '@/features/core/data-access/app-providers'
-import { useTheme } from '@/features/shell/data-access/use-theme'
+import { Figtree_400Regular, Figtree_500Medium, Figtree_600SemiBold } from '@expo-google-fonts/figtree'
+import { useFonts } from 'expo-font'
+import { router, Stack } from 'expo-router'
+import { useShareIntentContext } from 'expo-share-intent'
+import * as SplashScreen from 'expo-splash-screen'
+import { StatusBar } from 'expo-status-bar'
+import { useEffect } from 'react'
 
-export default function Layout() {
+import { SellbyProviders } from '@/features/core/sellby-providers'
+import { ensureAlarmChannel, listenForAlarmTaps } from '@/features/push/push'
+import { color } from '@/ui/theme'
+
+void SplashScreen.preventAutoHideAsync()
+
+export default function RootLayout() {
+  const [loaded] = useFonts({
+    'GeneralSans-Regular': require('../../assets/fonts/GeneralSans-Regular.ttf'),
+    'GeneralSans-Medium': require('../../assets/fonts/GeneralSans-Medium.ttf'),
+    'GeneralSans-Semibold': require('../../assets/fonts/GeneralSans-Semibold.ttf'),
+    Figtree_400Regular,
+    Figtree_500Medium,
+    Figtree_600SemiBold,
+  })
+
+  useEffect(() => {
+    if (loaded) void SplashScreen.hideAsync()
+  }, [loaded])
+
+  if (!loaded) return null
+
   return (
-    <AppProviders>
-      <AppTabs />
-    </AppProviders>
+    <SellbyProviders>
+      <StatusBar style="dark" />
+      <Bootstrap />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.ground }, animation: 'fade_from_bottom' }}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="verdict/[mint]" />
+        <Stack.Screen name="choose" />
+        <Stack.Screen name="scan" options={{ animation: 'slide_from_bottom' }} />
+        <Stack.Screen name="shared" />
+        <Stack.Screen name="exit/[mint]" />
+      </Stack>
+    </SellbyProviders>
   )
 }
 
-function AppTabs() {
-  const { backgroundColor, isDark, mutedColor, tintColor } = useTheme()
-
-  return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        sceneStyle: { backgroundColor },
-        tabBarActiveTintColor: tintColor,
-        tabBarHideOnKeyboard: true,
-        tabBarInactiveTintColor: mutedColor,
-        tabBarStyle: {
-          backgroundColor,
-          borderTopColor: isDark ? '#1F2937' : '#E5E7EB',
-        },
-      }}
-    >
-      <Tabs.Screen
-        name="(wallet)"
-        options={{
-          tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={color as string} name={focused ? 'wallet' : 'wallet-outline'} size={size} />
-          ),
-          title: 'Wallet',
-        }}
-      />
-      <Tabs.Screen
-        name="tools"
-        options={{
-          tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={color as string} name={focused ? 'construct' : 'construct-outline'} size={size} />
-          ),
-          title: 'Tools',
-        }}
-      />
-      <Tabs.Screen
-        name="settings"
-        options={{
-          tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={color as string} name={focused ? 'settings' : 'settings-outline'} size={size} />
-          ),
-          title: 'Settings',
-        }}
-      />
-    </Tabs>
-  )
+/** App-wide listeners: the alarm channel, taps on alarms, and incoming shares. */
+function Bootstrap() {
+  const { hasShareIntent } = useShareIntentContext()
+  useEffect(() => {
+    void ensureAlarmChannel()
+    return listenForAlarmTaps()
+  }, [])
+  useEffect(() => {
+    if (hasShareIntent) router.push('/shared')
+  }, [hasShareIntent])
+  return null
 }
