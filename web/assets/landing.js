@@ -59,8 +59,8 @@
   function ledgerHTML(v) {
     const pass = H.matchPass(v), s = esc(H.sym(v.symbol));
     return '<div class="nh">' + H.MARK + '<span>Sellby · now · ' + (pass ? 'Ledger' : 'Holdings') + '</span></div>' +
-      '<div class="nb"><div><b>' + (pass ? 'Passed ' + s + ' · <span data-r="lnum" class="num">+$20.00</span> kept' : 'Bought <span data-r="lnum" class="num">$20.00</span> of ' + s) + '</b>' +
-      '<p>' + (pass ? 'Signed at <span class="num">' + H.priceHTML(v.priceUsd) + '</span>. Logged to your ledger.' : 'Exit alarm on. You’ll hear from Sellby the moment its pool starts draining.') + '</p></div>' + H.avatar(v) + '</div>';
+      '<div class="nb"><div><b>' + (pass ? 'Passed ' + s : 'Bought <span data-r="lnum" class="num">$20.00</span> of ' + s) + '</b>' +
+      '<p>' + (pass ? 'Signed at <span class="num">' + H.priceHTML(v.priceUsd) + '</span>. Your ledger will show how it went, either way.' : 'Exit alarm on. You’ll hear from Sellby the moment its pool starts draining.') + '</p></div>' + H.avatar(v) + '</div>';
   }
 
   function play(deck) {
