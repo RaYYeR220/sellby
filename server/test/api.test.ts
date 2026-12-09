@@ -103,7 +103,7 @@ describe("api", () => {
     const again = await app.request("/v1/pass", { method: "POST", headers: auth, body: JSON.stringify({ mint: MINT, message, signature }) });
     expect(again.status).toBe(409);
     const l = (await (await app.request("/v1/ledger", { headers: auth })).json()) as { avoidedUsd: number; entries: Array<{ outcome: string }> };
-    expect(l.avoidedUsd).toBe(45);
+    expect(l.avoidedUsd).toBe(18);
     expect(l.entries[0]!.outcome).toBe("avoided");
   });
 

@@ -262,6 +262,11 @@ export function openDb(path: string) {
     insertAlarm(mint: string, kind: string, atIso: string, payload: unknown) {
       run(`INSERT INTO alarms (mint, kind, at, payload_json) VALUES (?,?,?,?)`, mint, kind, atIso, JSON.stringify(payload));
     },
+    lastAlarmFor: (mint: string, sinceIso: string) =>
+      one<{ kind: string; at: string; payload_json: string }>(
+        `SELECT kind, at, payload_json FROM alarms WHERE mint = ? AND at >= ? ORDER BY id DESC LIMIT 1`,
+        mint, sinceIso,
+      ),
     recentAlarms: (limit = 50) =>
       q<{ mint: string; kind: string; at: string; payload_json: string }>(`SELECT mint, kind, at, payload_json FROM alarms ORDER BY id DESC LIMIT ?`, limit),
 

@@ -198,6 +198,7 @@ export function buildVerdict(inp: VerdictInput, ctx: ModelContext): Verdict {
     symbol: inp.symbol,
     name: inp.name,
     imageUrl: inp.imageUrl ?? null,
+    dex: inp.dex,
     label,
     p,
     headline,

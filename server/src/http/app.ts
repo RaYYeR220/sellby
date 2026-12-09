@@ -31,7 +31,7 @@ import type { Watcher } from "../watch/watcher.ts";
 import type { Sessions } from "./session.ts";
 
 export const FREE_WATCHES = 3;
-export const PASS_STAKE_USD = 50;
+export const PASS_STAKE_USD = 20;
 const PASS_MAX_AGE_MS = 10 * 60e3;
 
 export interface AppDeps {
@@ -199,6 +199,10 @@ export function createApp(d: AppDeps) {
         priceUsd: num(b.price_usd),
         watched: watched.has(b.address),
         label: d.verdicts.lastLabel(b.address),
+        lastAlarm: (() => {
+          const a = d.db.lastAlarmFor(b.address, iso(now() - 86400e3));
+          return a ? { kind: a.kind, body: (JSON.parse(a.payload_json) as { body?: string }).body ?? "", at: a.at } : null;
+        })(),
       }));
     const res: HoldingsResponse = { wallet: w, totalUsd: num(r.data.data.attributes.total_value_usd), items, attribution: ATTRIBUTION };
     return c.json(res);

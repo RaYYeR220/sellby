@@ -28,6 +28,8 @@ export interface Verdict {
   symbol: string;
   name: string;
   imageUrl: string | null;
+  /** CoinGecko dex id of the main pool, e.g. pumpswap, meteora-damm-v2. */
+  dex: string;
   label: Label;
   p: number | null;
   headline: string;
@@ -112,6 +114,8 @@ export interface Holding {
   priceUsd: number | null;
   watched: boolean;
   label: Label | null;
+  /** The most recent exit alarm for this token in the last 24 h, if any. */
+  lastAlarm: { kind: string; body: string; at: string } | null;
 }
 
 export interface HoldingsResponse {
