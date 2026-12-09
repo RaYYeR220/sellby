@@ -1,5 +1,5 @@
 import { getBase58Decoder, getBase64Decoder, getBase64Encoder, getTransactionDecoder } from '@solana/kit'
-import { SeekerConnect } from '@solana-mobile/seeker-connect-react-native'
+import type { SeekerConnect as SeekerConnectApi } from '@solana-mobile/seeker-connect-react-native'
 import { useMobileWallet, type SignInPayload } from '@wallet-ui/react-native-kit'
 import { useCallback } from 'react'
 
@@ -17,8 +17,15 @@ export function walletPath(): WalletPath {
   return storage.getString('walletPath') === 'seeker' ? 'seeker' : 'mwa'
 }
 
+/** Loaded lazily: builds without the native module (older dev builds) still run, just without the Seeker path. */
+function seekerModule(): typeof SeekerConnectApi {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  return require('@solana-mobile/seeker-connect-react-native').SeekerConnect
+}
+
 let seekerConfigured: Promise<void> | null = null
 export function configureSeeker(): Promise<void> {
+  const SeekerConnect = seekerModule()
   seekerConfigured ??= SeekerConnect.configure({
     identity: { name: SELLBY_IDENTITY.name ?? 'Sellby', uri: SELLBY_IDENTITY.uri!, icon: 'favicon.png' },
     chain: 'solana:mainnet',
@@ -33,7 +40,7 @@ export function configureSeeker(): Promise<void> {
 export async function seekerAvailability() {
   try {
     await configureSeeker()
-    return await SeekerConnect.walletAvailability()
+    return await seekerModule().walletAvailability()
   } catch {
     return 'none' as const
   }
@@ -61,7 +68,7 @@ export function useSellbyWallet() {
       let result: { publicKey: string; signedMessage: string; signature: string }
       if (path === 'seeker') {
         await configureSeeker()
-        const out = await SeekerConnect.signIn(payload)
+        const out = await seekerModule().signIn(payload)
         result = { publicKey: out.address, signedMessage: b64(out.signedMessage), signature: b64(out.signature) }
       } else {
         const out = await wallet.signIn(payload as unknown as SignInPayload)
@@ -81,7 +88,7 @@ export function useSellbyWallet() {
     async (bytes: Uint8Array, address: string): Promise<Uint8Array> => {
       if (walletPath() === 'seeker') {
         await configureSeeker()
-        const [signed] = await SeekerConnect.signMessages([address], [bytes])
+        const [signed] = await seekerModule().signMessages([address], [bytes])
         return signed!
       }
       return wallet.signMessages(bytes)
@@ -107,7 +114,7 @@ export function useSellbyWallet() {
       const bytes = getBase64Encoder().encode(txBase64)
       if (walletPath() === 'seeker') {
         await configureSeeker()
-        const [sig] = await SeekerConnect.signAndSendTransactions([Uint8Array.from(bytes)])
+        const [sig] = await seekerModule().signAndSendTransactions([Uint8Array.from(bytes)])
         return b58(sig!)
       }
       const tx = getTransactionDecoder().decode(bytes)
@@ -143,7 +150,7 @@ export function useSellbyWallet() {
   }, [ensureSession, signAndSendBase64])
 
   const disconnect = useCallback(async () => {
-    if (walletPath() === 'seeker') await SeekerConnect.disconnect().catch(() => {})
+    if (walletPath() === 'seeker') await seekerModule().disconnect().catch(() => {})
     else await wallet.disconnect().catch(() => {})
     storage.remove('walletPath')
   }, [wallet])

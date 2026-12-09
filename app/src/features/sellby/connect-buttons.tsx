@@ -1,4 +1,3 @@
-import { SeekerConnectButton } from '@solana-mobile/seeker-connect-react-native'
 import { useEffect, useState } from 'react'
 import { Text, View } from 'react-native'
 
@@ -38,7 +37,7 @@ export function ConnectButtons({ onSignedIn }: { onSignedIn?: (s: SessionRespons
   return (
     <View style={{ gap: space(3) }}>
       {certified ? (
-        <SeekerConnectButton variant="sign-in" theme="light" enabled={busy === null} style={{ height: 56, width: '100%' }} onPress={() => void go('seeker')} />
+        <SeekerButton variant="sign-in" theme="light" enabled={busy === null} style={{ height: 56, width: '100%' }} onPress={() => void go('seeker')} />
       ) : null}
       <Button label={certified ? 'Use another wallet' : 'Connect wallet'} kind={certified ? 'secondary' : 'ink'} busy={busy === 'mwa'} onPress={() => void go('mwa')} />
       {error ? <Text style={{ fontFamily: font.uiRegular, fontSize: 13, lineHeight: 18, color: color.muted }}>{error}</Text> : null}
@@ -47,4 +46,11 @@ export function ConnectButtons({ onSignedIn }: { onSignedIn?: (s: SessionRespons
       </Text>
     </View>
   )
+}
+
+/** The native Seeker button, required lazily so builds without the module still render. */
+function SeekerButton(props: Record<string, unknown>) {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { SeekerConnectButton } = require('@solana-mobile/seeker-connect-react-native')
+  return <SeekerConnectButton {...props} />
 }
