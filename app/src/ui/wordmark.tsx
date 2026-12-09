@@ -1,46 +1,32 @@
 import { StyleSheet, Text, View } from 'react-native'
+import Svg, { Circle, G } from 'react-native-svg'
 
 import { color, font } from './theme'
 
-const DOTS: Array<[number, number, number]> = [
-  // x, y, size — a tiny frozen Hundred: some dots alive, some specks
-  [0, 0, 4.5],
-  [7, 0, 2],
-  [14, 0, 4.5],
-  [0, 7, 2],
-  [7, 7, 5.5],
-  [14, 7, 2],
-  [0, 14, 4],
-  [7, 14, 2],
-  [14, 14, 2],
-]
-
-export function Glyph({ size = 19 }: { size?: number }) {
-  const k = size / 19
+/** The brand mark (H1 MARK): a 3×3 frozen Hundred. Four survivors at their sizes, five dead as specks. */
+export function Glyph({ size = 22, tint = color.ink }: { size?: number; tint?: string }) {
   return (
-    <View style={{ width: size, height: size }}>
-      {DOTS.map(([x, y, s], i) => (
-        <View
-          key={i}
-          style={{
-            position: 'absolute',
-            left: (x + 2.5 - s / 2) * k,
-            top: (y + 2.5 - s / 2) * k,
-            width: s * k,
-            height: s * k,
-            borderRadius: (s * k) / 2,
-            backgroundColor: color.ink,
-            opacity: s < 3 ? 0.5 : 1,
-          }}
-        />
-      ))}
-    </View>
+    <Svg width={size} height={size} viewBox="0 0 22 22" accessibilityElementsHidden importantForAccessibility="no">
+      <G fill={tint}>
+        <Circle cx={3.5} cy={3.5} r={2.6} />
+        <Circle cx={18.5} cy={3.5} r={3.3} />
+        <Circle cx={11} cy={11} r={3.4} />
+        <Circle cx={3.5} cy={18.5} r={2.2} />
+      </G>
+      <G fill={tint} fillOpacity={0.5}>
+        <Circle cx={11} cy={3.5} r={1.4} />
+        <Circle cx={3.5} cy={11} r={1.4} />
+        <Circle cx={18.5} cy={11} r={1.4} />
+        <Circle cx={11} cy={18.5} r={1.4} />
+        <Circle cx={18.5} cy={18.5} r={1.4} />
+      </G>
+    </Svg>
   )
 }
 
 export function Wordmark() {
   return (
-    <View style={styles.row} accessibilityRole="header" accessibilityLabel="Sellby">
+    <View style={styles.row} accessible accessibilityLabel="Sellby">
       <Glyph />
       <Text style={styles.text}>Sellby</Text>
     </View>
@@ -48,6 +34,6 @@ export function Wordmark() {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  text: { fontFamily: font.displaySemi, fontSize: 22, letterSpacing: -0.8, color: color.ink },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 9 },
+  text: { fontFamily: font.displaySemi, fontSize: 22, lineHeight: 26, letterSpacing: -0.77, color: color.ink },
 })
