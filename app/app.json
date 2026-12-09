@@ -2,7 +2,7 @@
   "expo": {
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#E5E2DB",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -29,6 +29,7 @@
     },
     "name": "Sellby",
     "orientation": "portrait",
+    "primaryColor": "#1A1916",
     "plugins": [
       [
         "expo-dev-client",
@@ -45,10 +46,11 @@
             "image": "./assets/images/splash-icon.png",
             "imageWidth": 76
           },
-          "backgroundColor": "#208AEF"
+          "backgroundColor": "#E5E2DB"
         }
       ],
       "expo-status-bar",
+      "./plugins/with-no-focus-highlight",
       "expo-font",
       [
         "expo-share-intent",
@@ -63,8 +65,9 @@
       [
         "expo-notifications",
         {
-          "color": "#121210",
-          "defaultChannel": "alarms"
+          "color": "#1A1916",
+          "defaultChannel": "alarms",
+          "icon": "./assets/images/notification-icon.png"
         }
       ],
       [
