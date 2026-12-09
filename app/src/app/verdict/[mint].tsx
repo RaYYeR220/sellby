@@ -1,67 +1,88 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useQuery } from '@tanstack/react-query'
-import { Image } from 'expo-image'
-import { router, useLocalSearchParams } from 'expo-router'
+import * as Haptics from 'expo-haptics'
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import * as Sharing from 'expo-sharing'
-import { useEffect, useRef, useState, type ComponentRef } from 'react'
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react'
+import { BackHandler, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { captureRef } from 'react-native-view-shot'
 
 import { api, ApiError } from '@/api/client'
-import type { Reason, Verdict } from '@/api/contract'
+import type { Verdict } from '@/api/contract'
 import { rememberCheck } from '@/features/recent/recent'
 import { useSellbyWallet } from '@/features/sellby/use-sellby-wallet'
 import { Hundred } from '@/features/survival/hundred'
 import type { Dot } from '@/features/survival/survival'
-import { Button, Card, ErrorNote } from '@/ui/kit'
-import { dexName, fmtAge, fmtPrice, fmtUsd, splitHeadline } from '@/ui/format'
+import { fmtDuration, fmtPrice } from '@/ui/format'
+import { Button, Card, ErrorNote, Foot, IconButton, Snack, Tap, TopBar } from '@/ui/kit'
 import { ShareCard } from '@/ui/share-card'
-import { color, font, LABEL_TEXT, objectColors, radius, space, tnum, type } from '@/ui/theme'
+import { color, font, LABEL_TEXT, layout, objectColors, radius, SCORECARD_URL, tnum, type } from '@/ui/theme'
+import { ChecklistCard, ExitCard, ReasonCard, SellByLine, TokenHeader } from '@/ui/verdict-parts'
 
 const BUY_PRESETS = [5, 20, 50]
 const GONE_DEF =
   'Gone means: 24 hours after this age, the price was a tenth of what it was or less, or under $1,000 was left in its pool. Each dot is one past token; its size is how much money its pool held at this age.'
 
-function reasonNumber(r: Reason): string {
-  switch (r.id) {
-    case 'liquidity':
-    case 'lp_removed':
-      return fmtUsd(r.value)
-    case 'top10':
-    case 'dev':
-      return `${r.value.toFixed(r.value < 10 ? 1 : r.value >= 99.95 ? 0 : 1)}%`
-    case 'momentum':
-      return `${r.value > 0 ? '+' : '−'}${Math.abs(Math.round(r.value))}%`
-    case 'sells':
-    case 'fdv_vs_liq':
-      return `${r.value >= 10 ? Math.round(r.value) : r.value.toFixed(1)}×`
-    case 'checklist':
-      return '✓ ✓'
-    default:
-      return String(Math.round(r.value))
-  }
+type SnackState = { text: string; link?: { label: string; go: () => void } }
+type SheetState = { title: string; body: string; note: string; mint: string | null }
+
+/** Buy $20 ⌄ — one button, the caret end opens the amount presets. */
+function BuyButton({ usd, primary, busy, open, onBuy, onToggle }: { usd: number; primary: boolean; busy: boolean; open: boolean; onBuy: () => void; onToggle: () => void }) {
+  const pressed = primary ? color.limePressed : color.cardPressed
+  return (
+    <View style={[styles.buy, primary ? { backgroundColor: color.lime, borderColor: 'transparent' } : null]}>
+      <Tap
+        onPress={() => {
+          void Haptics.selectionAsync()
+          onBuy()
+        }}
+        disabled={busy}
+        style={styles.buyMain}
+        pressedStyle={{ backgroundColor: pressed }}
+        accessibilityRole="button"
+        accessibilityLabel={`Buy $${usd}`}
+      >
+        <Text style={[type.button, { color: color.ink }]}>{busy ? 'Sending…' : `Buy $${usd}`}</Text>
+      </Tap>
+      <View style={styles.buyRule} />
+      <Tap
+        onPress={onToggle}
+        style={styles.buyMore}
+        pressedStyle={{ backgroundColor: pressed }}
+        accessibilityRole="button"
+        accessibilityLabel="Change the amount"
+        accessibilityState={{ expanded: open }}
+      >
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={16} color={color.ink} />
+      </Tap>
+    </View>
+  )
 }
 
-function sourceLabel(v: Verdict, r: Reason) {
-  const ep = v.receipts.find((x) => x.id === r.receiptId)?.endpoint ?? ''
-  if (ep.includes('/info')) return 'CoinGecko API · token info'
-  if (ep.includes('liquidity_events')) return 'CoinGecko API · liquidity events'
-  return 'CoinGecko API · onchain pool'
-}
-
-const CHECK_NAMES: Record<string, string> = {
-  mint_authority: 'Mint authority off',
-  freeze_authority: 'Freeze authority off',
-  top10_under_30: 'Top 10 holders under 30%',
-  creator_under_10: 'Creator under 10%',
-}
-
-const FLAG_NAMES: Record<string, string> = {
-  mint_authority: 'mint authority live',
-  freeze_authority: 'freeze authority live',
-  top10_under_30: 'top 10 holders over 30%',
-  creator_under_10: 'creator over 10%',
+/** $5 · $20 · $50, a segmented row above the actions. */
+function Presets({ value, onPick }: { value: number; onPick: (usd: number) => void }) {
+  return (
+    <View style={styles.presets}>
+      <Text style={[type.small, { flex: 1 }]}>Buy amount</Text>
+      {BUY_PRESETS.map((u) => {
+        const on = value === u
+        return (
+          <Tap
+            key={u}
+            onPress={() => onPick(u)}
+            style={[styles.preset, on && styles.presetOn]}
+            pressedStyle={on ? { backgroundColor: color.inkPressed } : { backgroundColor: color.cardPressed }}
+            accessibilityRole="radio"
+            accessibilityState={{ selected: on }}
+            accessibilityLabel={`$${u}`}
+          >
+            <Text style={[styles.presetText, on && { color: color.card }]}>${u}</Text>
+          </Tap>
+        )
+      })}
+    </View>
+  )
 }
 
 export default function VerdictScreen() {
@@ -70,13 +91,12 @@ export default function VerdictScreen() {
   const wallet = useSellbyWallet()
   const [readout, setReadout] = useState('')
   const [showDef, setShowDef] = useState(false)
-  const [checksOpen, setChecksOpen] = useState(false)
   const [busy, setBusy] = useState<'pass' | 'buy' | 'share' | null>(null)
   const [signed, setSigned] = useState(false)
-  const [snack, setSnack] = useState<{ text: string; link?: { label: string; go: () => void } } | null>(null)
+  const [snack, setSnack] = useState<SnackState | null>(null)
   const [buyUsd, setBuyUsd] = useState(20)
   const [showPresets, setShowPresets] = useState(false)
-  const [sheet, setSheet] = useState<{ title: string; body: string; note?: string; mint?: string | null } | null>(null)
+  const [sheet, setSheet] = useState<SheetState | null>(null)
   const shareRef = useRef<ComponentRef<typeof View>>(null)
 
   const q = useQuery({ queryKey: ['verdict', mint, pool], queryFn: () => api.verdict(mint!, pool) })
@@ -86,6 +106,20 @@ export default function VerdictScreen() {
     if (v) rememberCheck(v)
   }, [v])
 
+  // Android back closes the amount presets before it leaves the screen.
+  useFocusEffect(
+    useCallback(() => {
+      const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+        if (!showPresets) return false
+        setShowPresets(false)
+        return true
+      })
+      return () => sub.remove()
+    }, [showPresets]),
+  )
+
+  const hideSnack = useCallback(() => setSnack(null), [])
+
   async function onPass() {
     if (!v || v.priceUsd === null || signed) return
     setBusy('pass')
@@ -93,7 +127,7 @@ export default function VerdictScreen() {
     try {
       await wallet.pass(v.mint, v.priceUsd)
       setSigned(true)
-      setSnack({ text: `Signed · $${v.symbol} passed at ${fmtPrice(v.priceUsd)}`, link: { label: 'Ledger', go: () => router.push('/ledger') } })
+      setSnack({ text: `Signed · $${v.symbol} passed at ${fmtPrice(v.priceUsd)}`, link: { label: 'Ledger', go: () => router.navigate('/ledger') } })
     } catch (e) {
       setSnack({ text: e instanceof ApiError ? (e.hint ?? e.code) : 'The wallet did not sign. Nothing was recorded.' })
     } finally {
@@ -103,6 +137,7 @@ export default function VerdictScreen() {
 
   async function onBuy() {
     if (!v) return
+    setShowPresets(false)
     setBusy('buy')
     setSnack(null)
     try {
@@ -113,42 +148,38 @@ export default function VerdictScreen() {
         link: { label: 'Solscan', go: () => void Linking.openURL(`https://solscan.io/tx/${signature}`) },
       })
     } catch (e) {
-      setSnack({ text: e instanceof ApiError ? (e.hint ?? e.code) : 'The swap was not sent.' })
+      setSnack({ text: e instanceof ApiError ? (e.hint ?? e.code) : 'The swap was not sent. Nothing left your wallet.' })
     } finally {
       setBusy(null)
     }
   }
 
   async function onShare() {
-    if (!shareRef.current) return
     setBusy('share')
     try {
-      const uri = await captureRef(shareRef, { format: 'png', quality: 1 })
+      if (!shareRef.current || !(await Sharing.isAvailableAsync())) throw new Error('unavailable')
+      const uri = await captureRef(shareRef, { format: 'png', quality: 1, width: 1080, height: 1350 })
       await Sharing.shareAsync(uri, { mimeType: 'image/png', dialogTitle: 'Share this verdict' })
+    } catch {
+      setSnack({ text: 'Could not open sharing on this phone.' })
     } finally {
       setBusy(null)
     }
   }
 
   const top = (
-    <View style={[styles.topBar, { marginTop: insets.top }]}>
-      <Pressable accessibilityLabel="Back" onPress={() => router.back()} style={styles.iconBtn}>
-        <Ionicons name="chevron-back" size={22} color={color.ink} />
-      </Pressable>
-      <Text style={styles.topTitle}>Verdict</Text>
-      <Pressable accessibilityLabel="Share this verdict" onPress={() => void onShare()} style={styles.iconBtn} disabled={!v}>
-        <Ionicons name="share-outline" size={21} color={v ? color.ink : color.muted} />
-      </Pressable>
+    <View style={{ paddingTop: insets.top }}>
+      <TopBar title="Verdict" right={<IconButton icon="share-outline" label="Share this verdict" onPress={() => void onShare()} disabled={!v || busy === 'share'} />} />
     </View>
   )
 
-  if (q.isLoading || q.isError || q.data?.status === 'not_indexed' || !v) {
+  if (!v) {
     return (
       <View style={styles.screen}>
         {top}
-        <View style={{ paddingHorizontal: space(6), gap: space(3) }}>
+        <View style={styles.body}>
           {q.isLoading ? (
-            <Card style={{ alignItems: 'center', paddingVertical: space(8), gap: space(3) }}>
+            <Card style={styles.loading}>
               <Hundred neighbors={[]} seed="loading" size={196} colors={objectColors} />
               <Text style={type.readout}>Reading CoinGecko…</Text>
             </Card>
@@ -169,37 +200,21 @@ export default function VerdictScreen() {
     )
   }
 
-  const head = splitHeadline(v.headline)
-  const flags = v.checklist.items.filter((i) => i.pass === false)
-  const passes = v.checklist.items.filter((i) => i.pass === true)
-  const unknown = v.checklist.items.filter((i) => i.pass === null)
-  const checklistTitle = flags.length ? 'A rug checklist flags this too' : 'A rug checklist would pass this'
-  const checklistCount = flags.length ? `${flags.length} ${flags.length === 1 ? 'flag' : 'flags'}` : `${passes.length} of ${passes.length}`
   const alive = v.sellBy?.alive24 ?? null
   const n = v.sellBy?.n ?? 0
   const actionPass = v.label !== 'holding_up'
+  const hasDots = v.neighbors.length > 0
+  const actionsHeight = 56 + 16 + insets.bottom + 12
 
   return (
     <View style={styles.screen}>
       {top}
-      <ScrollView contentContainerStyle={{ paddingHorizontal: space(6), paddingBottom: 150 + insets.bottom, gap: space(3) }}>
+      <ScrollView contentContainerStyle={[styles.body, { paddingBottom: actionsHeight + 24 }]}>
         {/* hero */}
         <Card style={styles.hero}>
-          <View style={styles.trow}>
-            {v.imageUrl ? <Image source={{ uri: v.imageUrl }} style={styles.avatar} /> : <View style={[styles.avatar, { backgroundColor: color.hair }]} />}
-            <View style={{ flex: 1, gap: 3 }}>
-              <Text style={styles.tk} numberOfLines={1}>
-                ${v.symbol || '?'}
-              </Text>
-              <Text style={styles.tm} numberOfLines={1}>
-                {fmtAge(v.ageSec)}
-                {v.dex ? ` · ${dexName(v.dex)}` : ''}
-              </Text>
-            </View>
-            <Text style={styles.tp}>{fmtPrice(v.priceUsd)}</Text>
-          </View>
+          <TokenHeader v={v} />
 
-          {v.neighbors.length > 0 ? (
+          {hasDots ? (
             <>
               <View style={styles.hbody}>
                 <Hundred
@@ -211,17 +226,14 @@ export default function VerdictScreen() {
                   onLongPressDot={(d: Dot) =>
                     setSheet({
                       title: `Past token ${d.seat + 1} of ${n}`,
-                      body:
-                        d.diedAfterSec === null
-                          ? 'Still trading 24 hours after this age.'
-                          : `Gone ${d.diedAfterSec >= 3600 ? `${Math.round(d.diedAfterSec / 3600)} hours` : `${Math.round(d.diedAfterSec / 60)} minutes`} after this age.`,
+                      body: d.diedAfterSec === null ? 'Still trading 24 hours after this age.' : `Gone ${fmtDuration(d.diedAfterSec)} after this age.`,
                       note: `One of the ${n} past tokens most like $${v.symbol} at the same age. Its dot's size is how much money its pool held then.`,
                       mint: d.mint,
                     })
                   }
                 />
                 <View style={styles.hside}>
-                  <Text style={styles.label} accessibilityRole="header">
+                  <Text style={type.label} accessibilityRole="header">
                     {LABEL_TEXT[v.label]}
                   </Text>
                   {alive !== null ? (
@@ -232,161 +244,88 @@ export default function VerdictScreen() {
                   ) : null}
                 </View>
               </View>
-              <Pressable style={styles.rline} onPress={() => setShowDef((s) => !s)} accessibilityRole="button" accessibilityState={{ expanded: showDef }}>
+              <Pressable style={styles.rline} onPress={() => setShowDef((s) => !s)} accessibilityRole="button" accessibilityState={{ expanded: showDef }} accessibilityLabel={`${readout}. What's gone?`}>
                 <Text style={type.readout}>{readout || ' '}</Text>
-                <Text style={styles.linkish}>what's gone?</Text>
+                <View style={styles.linkishLine}>
+                  <Text style={styles.linkish}>what's gone?</Text>
+                </View>
               </Pressable>
               {showDef ? <Text style={styles.gonedef}>{GONE_DEF}</Text> : null}
             </>
           ) : (
-            <Text style={[styles.label, { marginTop: space(4) }]} accessibilityRole="header">
+            <Text style={[type.label, styles.labelAlone]} accessibilityRole="header">
               {LABEL_TEXT[v.label]}
             </Text>
           )}
 
-          <View style={styles.sellbyWrap}>
-            <Text style={styles.sellby}>
-              {head.before}
-              {head.mark ? <Text style={styles.mark}> {head.mark} </Text> : null}
-              {head.after}
-            </Text>
+          <View style={[styles.sellbyWrap, hasDots && !showDef ? { marginTop: 0 } : null]}>
+            <SellByLine headline={v.headline} />
           </View>
         </Card>
 
         {/* why */}
-        <Text style={styles.sect}>Why</Text>
+        {v.reasons.length ? <Text style={[type.sect, styles.sect]}>Why</Text> : null}
         {v.reasons.map((r) => (
-          <Card key={r.id} style={styles.ins}>
-            <Text style={styles.rn}>{reasonNumber(r)}</Text>
-            <Text style={styles.rt}>{r.sentence}</Text>
-            <Text style={styles.src}>{sourceLabel(v, r)}</Text>
-          </Card>
+          <ReasonCard key={r.id} v={v} r={r} />
         ))}
 
-        {/* checklist */}
-        {v.checklist.authorityFlagged !== null ? (
-          <Card style={{ padding: 0 }}>
-            <Pressable style={styles.checksHead} onPress={() => setChecksOpen((o) => !o)} accessibilityRole="button" accessibilityState={{ expanded: checksOpen }}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.ckTitle}>{checklistTitle}</Text>
-                <Text style={styles.ckSub}>
-                  {flags.length ? `It flags: ${flags.map((f) => FLAG_NAMES[f.name]).join(', ')}.` : `${passes.length} of 4 checks pass.`}
-                  {unknown.length ? ` ${unknown.length} of 4 not reported.` : ''}
-                </Text>
-              </View>
-              <Text style={styles.ckCount}>{checklistCount}</Text>
-              <View style={[styles.tg, checksOpen && { transform: [{ rotate: '45deg' }] }]}>
-                <Ionicons name="add" size={16} color={color.ink} />
-              </View>
-            </Pressable>
-            {checksOpen ? (
-              <View style={{ paddingHorizontal: 18, paddingBottom: 16 }}>
-                {v.checklist.items.map((i) => (
-                  <View key={i.name} style={styles.ckItem}>
-                    <Text style={type.body}>{CHECK_NAMES[i.name]}</Text>
-                    <Text style={[type.body, { color: i.pass === false ? color.ink : color.muted, fontFamily: i.pass === false ? font.uiSemi : font.uiRegular }]}>
-                      {i.pass === null ? 'not reported' : i.pass ? 'pass' : 'flag'}
-                    </Text>
-                  </View>
-                ))}
-                <Text style={[styles.src, { marginTop: space(2) }]}>
-                  These are the checks most rug scanners run. CoinGecko's top-10 share counts the pool's own account.
-                </Text>
-              </View>
-            ) : null}
-          </Card>
-        ) : null}
+        {v.checklist.authorityFlagged !== null ? <ChecklistCard v={v} /> : null}
+        <ExitCard v={v} />
 
-        {/* exit */}
-        <Card style={styles.exit}>
-          <Text style={styles.exitText}>
-            You could sell about <Text style={{ fontFamily: font.uiSemi }}>{fmtUsd(v.exit.sellUsdAt5pct)}</Text> before the price drops 5%.
-          </Text>
-          <Text style={[styles.src, { marginTop: 5 }]}>From {fmtUsd(v.reserveUsd)} in the pool · constant-product estimate · CoinGecko API</Text>
-        </Card>
-
-        <View style={styles.foot}>
-          <Text style={styles.src}>Data by CoinGecko API{v.modelHash ? ` · model ${v.modelHash.slice(0, 8)}` : ''}</Text>
-          <Text style={styles.src} onPress={() => void Linking.openURL('https://sellby.vercel.app/scorecard')}>
-            Scorecard →
-          </Text>
-        </View>
+        <Foot left={`Data by CoinGecko API${v.modelHash ? ` · model ${v.modelHash.slice(0, 8)}` : ''}`} right="Scorecard →" onRightPress={() => void Linking.openURL(SCORECARD_URL)} />
       </ScrollView>
 
-      {/* snackbar */}
-      {snack ? (
-        <View style={[styles.snack, { bottom: 104 + insets.bottom }]}>
-          <Text style={styles.snackText} numberOfLines={2}>
-            {snack.text}
-          </Text>
-          {snack.link ? (
-            <Text style={styles.snackLink} onPress={snack.link.go}>
-              {snack.link.label}
-            </Text>
-          ) : null}
-        </View>
-      ) : null}
+      {snack ? <Snack text={snack.text} link={snack.link} bottom={actionsHeight + (showPresets ? 60 : 0) + 8} onDone={hideSnack} /> : null}
 
-      {/* sticky actions */}
-      <View style={[styles.actions, { paddingBottom: insets.bottom + space(3) }]}>
+      {/* sticky actions, fading the content out above them */}
+      <View style={[styles.actions, { paddingBottom: insets.bottom + 12 }]} pointerEvents="box-none">
         {showPresets ? (
-          <View style={styles.presets}>
-            {BUY_PRESETS.map((u) => (
-              <Pressable
-                key={u}
-                onPress={() => {
-                  setBuyUsd(u)
-                  setShowPresets(false)
-                }}
-                style={[styles.preset, buyUsd === u && styles.presetOn]}
-              >
-                <Text style={[type.body, tnum, { fontFamily: font.uiSemi }]}>${u}</Text>
-              </Pressable>
-            ))}
-          </View>
+          <Presets
+            value={buyUsd}
+            onPick={(u) => {
+              setBuyUsd(u)
+              setShowPresets(false)
+            }}
+          />
         ) : null}
-        <View style={{ flexDirection: 'row', gap: 10 }}>
+        <View style={styles.acts}>
           <Button
-            label={signed ? '✓ Signed' : 'Pass'}
+            label={signed ? 'Signed' : 'Pass'}
+            icon={signed ? 'checkmark' : undefined}
             kind={actionPass ? 'primary' : 'secondary'}
             busy={busy === 'pass'}
             onPress={() => void onPass()}
-            style={{ flex: 1, height: 56 }}
+            style={{ flex: 1 }}
           />
-          <View style={[styles.buy, !actionPass && { backgroundColor: color.lime }]}>
-            <Pressable onPress={() => void onBuy()} disabled={busy === 'buy'} style={styles.buyMain} accessibilityRole="button">
-              <Text style={[type.button, tnum, { color: color.ink }]}>{busy === 'buy' ? 'Sending…' : `Buy $${buyUsd}`}</Text>
-            </Pressable>
-            <Pressable onPress={() => setShowPresets((s) => !s)} style={styles.buyMore} accessibilityLabel="Change amount">
-              <Ionicons name={showPresets ? 'chevron-up' : 'chevron-down'} size={16} color={color.ink} />
-            </Pressable>
-          </View>
+          <BuyButton usd={buyUsd} primary={!actionPass} busy={busy === 'buy'} open={showPresets} onBuy={() => void onBuy()} onToggle={() => setShowPresets((s) => !s)} />
         </View>
       </View>
 
-      {/* receipt sheet */}
-      {sheet ? (
-        <Pressable style={styles.scrim} onPress={() => setSheet(null)}>
-          <Pressable style={[styles.sheet, { paddingBottom: insets.bottom + space(8) }]} onPress={() => {}}>
-            <View style={styles.handle} />
-            <Text style={styles.sheetTitle}>{sheet.title}</Text>
-            <Text style={[type.body, { marginTop: space(2) }]}>{sheet.body}</Text>
-            {sheet.note ? <Text style={[styles.src, { marginTop: space(2), fontSize: 13, lineHeight: 19 }]}>{sheet.note}</Text> : null}
-            {sheet.mint ? (
-              <Button
-                label="Check it now"
-                kind="secondary"
-                style={{ marginTop: space(4) }}
-                onPress={() => {
-                  const m = sheet.mint!
-                  setSheet(null)
-                  router.push({ pathname: '/verdict/[mint]', params: { mint: m } })
-                }}
-              />
-            ) : null}
-          </Pressable>
+      {/* receipt sheet: long-press a dot */}
+      <Modal visible={sheet !== null} transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={() => setSheet(null)}>
+        <Pressable style={styles.scrim} onPress={() => setSheet(null)} accessibilityLabel="Close">
+          {sheet ? (
+            <Pressable style={[styles.sheet, { paddingBottom: insets.bottom + 28 }]} onPress={() => {}}>
+              <View style={styles.handle} />
+              <Text style={type.title}>{sheet.title}</Text>
+              <Text style={[type.body, { marginTop: 8 }]}>{sheet.body}</Text>
+              <Text style={[type.cardSub, { marginTop: 8 }]}>{sheet.note}</Text>
+              {sheet.mint ? (
+                <Button
+                  label="Check that token"
+                  kind="secondary"
+                  style={{ marginTop: 20 }}
+                  onPress={() => {
+                    const m = sheet.mint!
+                    setSheet(null)
+                    router.push({ pathname: '/verdict/[mint]', params: { mint: m } })
+                  }}
+                />
+              ) : null}
+            </Pressable>
+          ) : null}
         </Pressable>
-      ) : null}
+      </Modal>
 
       {/* off-screen share card */}
       <View style={styles.offscreen} pointerEvents="none">
@@ -400,41 +339,33 @@ export default function VerdictScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.ground },
-  topBar: { height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space(2) },
-  iconBtn: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radius.btn },
-  topTitle: { fontFamily: font.uiSemi, fontSize: 16, color: color.ink },
-  hero: { paddingTop: 18, paddingHorizontal: 18, paddingBottom: 22 },
-  trow: { flexDirection: 'row', alignItems: 'center', gap: 11 },
-  avatar: { width: 32, height: 32, borderRadius: 16 },
-  tk: { fontFamily: font.uiSemi, fontSize: 16, lineHeight: 18, color: color.ink },
-  tm: { fontFamily: font.ui, fontSize: 12.5, lineHeight: 15, color: color.muted },
-  tp: { fontFamily: font.uiSemi, fontSize: 15, color: color.ink, ...tnum },
+  body: { paddingHorizontal: layout.page, paddingTop: 2, gap: layout.gap },
+  loading: { alignItems: 'center', paddingVertical: 32, gap: 16 },
+  hero: { paddingTop: 18, paddingHorizontal: layout.card, paddingBottom: 22 },
   hbody: { marginTop: 18, flexDirection: 'row', gap: 12 },
   hside: { flex: 1, justifyContent: 'space-between', paddingVertical: 3 },
-  label: { fontFamily: font.display, fontSize: 35, lineHeight: 35, letterSpacing: -1.4, color: color.ink },
+  labelAlone: { marginTop: 18 },
   countNum: { fontFamily: font.uiSemi, fontSize: 34, lineHeight: 36, letterSpacing: -1.2, color: color.ink, ...tnum },
-  countCap: { fontFamily: font.ui, fontSize: 12.5, lineHeight: 16, color: color.muted, marginTop: 4 },
-  rline: { marginTop: 14, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  linkish: { fontFamily: font.ui, fontSize: 13, color: color.muted, textDecorationLine: 'underline' },
-  gonedef: { marginTop: 8, fontFamily: font.uiRegular, fontSize: 13, lineHeight: 19, color: color.muted },
+  countCap: { fontFamily: font.ui, fontSize: 12.5, lineHeight: 16, color: color.muted, marginTop: 5, ...tnum },
+  // 48 dp tall so the readout line is easy to hit; its text sits 14 dp under the dots as in H1
+  rline: { minHeight: 48, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  // H1 .linkish: a hairline underline 3 dp under the text (drawn as a border, Android drops text underlines on re-render)
+  linkishLine: { borderBottomWidth: 1, borderBottomColor: color.hair2, paddingBottom: 1 },
+  linkish: { fontFamily: font.ui, fontSize: 13, lineHeight: 18, color: color.muted },
+  gonedef: { marginTop: -6, fontFamily: font.uiRegular, fontSize: 13, lineHeight: 19, color: color.muted },
   sellbyWrap: { marginTop: 14, paddingTop: 14, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.hair2 },
-  sellby: { fontFamily: font.ui, fontSize: 20, lineHeight: 27, letterSpacing: -0.24, color: color.ink },
-  mark: { backgroundColor: color.lime, fontFamily: font.uiSemi },
-  sect: { fontFamily: font.uiSemi, fontSize: 15, lineHeight: 20, color: color.ink, marginTop: space(2), marginHorizontal: 4 },
-  ins: { paddingTop: 16, paddingHorizontal: 18, paddingBottom: 17 },
-  rn: { fontFamily: font.uiSemi, fontSize: 24, lineHeight: 28, letterSpacing: -0.6, color: color.ink, ...tnum },
-  rt: { marginTop: 6, fontFamily: font.uiRegular, fontSize: 15, lineHeight: 21, color: color.ink },
-  src: { fontFamily: font.ui, fontSize: 12, lineHeight: 16, color: color.muted },
-  checksHead: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 17, paddingHorizontal: 18 },
-  ckTitle: { fontFamily: font.uiSemi, fontSize: 15, lineHeight: 21, color: color.ink },
-  ckSub: { marginTop: 3, fontFamily: font.uiRegular, fontSize: 13, lineHeight: 18, color: color.muted },
-  ckCount: { fontFamily: font.uiSemi, fontSize: 13, color: color.muted, ...tnum },
-  tg: { width: 28, height: 28, borderRadius: 10, borderWidth: StyleSheet.hairlineWidth, borderColor: color.hair2, alignItems: 'center', justifyContent: 'center' },
-  ckItem: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.hair },
-  exit: { paddingTop: 17, paddingHorizontal: 18, paddingBottom: 18 },
-  exitText: { fontFamily: font.uiRegular, fontSize: 16, lineHeight: 23, color: color.ink },
-  foot: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 4, paddingTop: 8 },
-  actions: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: space(6), paddingTop: space(4), backgroundColor: color.ground, gap: space(2) },
+  sect: { marginTop: 10, marginHorizontal: 4 },
+  actions: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    paddingHorizontal: layout.page,
+    paddingTop: 16,
+    gap: 10,
+    backgroundImage: `linear-gradient(to bottom, ${color.ground}00 0px, ${color.ground} 18px)`,
+  },
+  acts: { flexDirection: 'row', gap: 10 },
   buy: {
     flex: 1,
     height: 56,
@@ -443,32 +374,28 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: color.hair2,
     flexDirection: 'row',
+    alignItems: 'center',
     overflow: 'hidden',
   },
-  buyMain: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  buyMore: { width: 44, alignItems: 'center', justifyContent: 'center', borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: color.hair2 },
-  presets: { flexDirection: 'row', gap: 8, justifyContent: 'flex-end' },
-  preset: { paddingHorizontal: 16, paddingVertical: 10, borderRadius: radius.btn, backgroundColor: color.card, borderWidth: StyleSheet.hairlineWidth, borderColor: color.hair2 },
-  presetOn: { borderColor: color.ink, borderWidth: 1.5 },
-  snack: {
-    position: 'absolute',
-    left: space(6),
-    right: space(6),
-    minHeight: 52,
+  buyMain: { flex: 1, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', paddingLeft: 12 },
+  buyRule: { width: StyleSheet.hairlineWidth, height: 24, backgroundColor: color.hair2 },
+  buyMore: { width: 52, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
+  presets: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 4 },
+  preset: {
+    minWidth: 64,
+    height: 48,
+    paddingHorizontal: 14,
     borderRadius: radius.btn,
-    backgroundColor: color.ink,
-    flexDirection: 'row',
+    backgroundColor: color.card,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: color.hair2,
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingLeft: 18,
-    paddingRight: 16,
-    gap: 12,
+    justifyContent: 'center',
   },
-  snackText: { flex: 1, fontFamily: font.ui, fontSize: 14, lineHeight: 18, color: color.ground },
-  snackLink: { fontFamily: font.uiSemi, fontSize: 14, color: color.ground, textDecorationLine: 'underline' },
-  scrim: { ...StyleSheet.absoluteFill, backgroundColor: '#1a191633', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: color.card, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingTop: 12, paddingHorizontal: space(6) },
+  presetOn: { backgroundColor: color.ink, borderColor: color.ink },
+  presetText: { fontFamily: font.uiSemi, fontSize: 15, color: color.ink, ...tnum },
+  scrim: { flex: 1, backgroundColor: color.scrim, justifyContent: 'flex-end' },
+  sheet: { backgroundColor: color.card, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingTop: 12, paddingHorizontal: layout.page },
   handle: { width: 36, height: 4, borderRadius: 2, backgroundColor: color.hair2, alignSelf: 'center', marginBottom: 20 },
-  sheetTitle: { fontFamily: font.display, fontSize: 28, lineHeight: 30, letterSpacing: -1, color: color.ink },
   offscreen: { position: 'absolute', left: -2000, top: 0 },
 })
