@@ -1,4 +1,5 @@
 import { storage } from '@/api/client'
+import { refreshWidget } from '@/widget/task-handler'
 import type { Verdict } from '@/api/contract'
 
 export interface RecentCheck {
@@ -30,4 +31,5 @@ export function rememberCheck(v: Verdict) {
   }
   const next = [item, ...recentChecks().filter((r) => r.mint !== v.mint)].slice(0, 20)
   storage.set(KEY, JSON.stringify(next))
+  refreshWidget()
 }

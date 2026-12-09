@@ -4,6 +4,8 @@ import { router } from 'expo-router'
 import { Platform } from 'react-native'
 
 import { api, getSession, storage } from '@/api/client'
+import { refreshWidget } from '@/widget/task-handler'
+import { rememberAlarm } from '@/widget/widget-data'
 
 export const ALARM_CHANNEL = 'alarms'
 
@@ -51,5 +53,12 @@ export function listenForAlarmTaps(): () => void {
   }
   void Notifications.getLastNotificationResponseAsync().then((r) => r && open(r.notification.request.content.data))
   const sub = Notifications.addNotificationResponseReceivedListener((r) => open(r.notification.request.content.data))
-  return () => sub.remove()
+  const received = Notifications.addNotificationReceivedListener((n) => {
+    rememberAlarm(n.request.content.title ?? 'Exit check', n.request.content.body ?? '')
+    refreshWidget()
+  })
+  return () => {
+    sub.remove()
+    received.remove()
+  }
 }
