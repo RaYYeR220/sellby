@@ -7,7 +7,8 @@ export const color = {
   back2: '#ebe8e2',
   card: '#fbfaf7',
   ink: '#1a1916',
-  muted: '#737069',
+  /** H1 muted (#737069) is 3.8:1 on the putty ground; one step darker passes AA (4.6:1 ground, 5.7:1 card). */
+  muted: '#66635c',
   hair: '#1a19161a',
   hair2: '#1a191629',
   lime: '#d4f25a',

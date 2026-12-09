@@ -218,7 +218,7 @@ export function Foot({ left = ATTRIBUTION, right, onRightPress }: { left?: strin
       <Text style={type.small}>{left}</Text>
       {right ? (
         onRightPress ? (
-          <Tap onPress={onRightPress} accessibilityRole="link" hitSlop={14} style={styles.footLink}>
+          <Tap onPress={onRightPress} accessibilityRole="link" hitSlop={16} style={styles.footLink}>
             <Text style={type.small}>{right}</Text>
           </Tap>
         ) : (
@@ -276,7 +276,7 @@ export function Snack({
         {text}
       </Text>
       {link ? (
-        <Tap onPress={link.go} accessibilityRole="link" hitSlop={10} pressedStyle={{ opacity: 0.7 }}>
+        <Tap onPress={link.go} accessibilityRole="link" hitSlop={16} pressedStyle={{ opacity: 0.7 }}>
           <Text style={styles.snackLink}>{link.label}</Text>
         </Tap>
       ) : null}
