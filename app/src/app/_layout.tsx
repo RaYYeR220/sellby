@@ -15,7 +15,7 @@ import { color } from '@/ui/theme'
 void SplashScreen.preventAutoHideAsync()
 
 export default function RootLayout() {
-  const [loaded] = useFonts({
+  const [loaded, fontError] = useFonts({
     'GeneralSans-Regular': require('../../assets/fonts/GeneralSans-Regular.ttf'),
     'GeneralSans-Medium': require('../../assets/fonts/GeneralSans-Medium.ttf'),
     'GeneralSans-Semibold': require('../../assets/fonts/GeneralSans-Semibold.ttf'),
@@ -24,11 +24,13 @@ export default function RootLayout() {
     Figtree_600SemiBold,
   })
 
+  console.log('[sellby] layout', loaded, fontError?.message ?? null)
   useEffect(() => {
-    if (loaded) void SplashScreen.hideAsync()
-  }, [loaded])
+    if (fontError) console.warn('font load failed', fontError.message)
+    if (loaded || fontError) void SplashScreen.hideAsync()
+  }, [loaded, fontError])
 
-  if (!loaded) return null
+  if (!loaded && !fontError) return null
 
   return (
     <SellbyProviders>
