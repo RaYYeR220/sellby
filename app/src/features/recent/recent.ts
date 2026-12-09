@@ -1,5 +1,4 @@
 import { storage } from '@/api/client'
-import { refreshWidget } from '@/widget/task-handler'
 import type { Verdict } from '@/api/contract'
 
 export interface RecentCheck {
@@ -31,5 +30,7 @@ export function rememberCheck(v: Verdict) {
   }
   const next = [item, ...recentChecks().filter((r) => r.mint !== v.mint)].slice(0, 20)
   storage.set(KEY, JSON.stringify(next))
-  refreshWidget()
+  // Required here, not at the top: the widget reads this module, so a static import would be circular.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  ;(require('@/widget/task-handler') as typeof import('@/widget/task-handler')).refreshWidget()
 }
