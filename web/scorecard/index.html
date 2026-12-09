@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scorecard · Sellby</title>
+<meta name="description" content="Sellby's calls against the rug checklists and CoinGecko's GT Score, pre-registered and committed on Solana before any outcome was known.">
+<meta name="theme-color" content="#e5e2db">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.png" type="image/png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sellby">
+<meta property="og:title" content="Sellby scorecard">
+<meta property="og:description" content="Every call committed on Solana before its outcome is known, then scored against the rug checklists and the GT Score.">
+<meta property="og:url" content="https://getsellby.vercel.app/scorecard">
+<meta property="og:image" content="https://getsellby.vercel.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getsellby.vercel.app/og.png">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://34-159-117-35.sslip.io" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@500,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/h.css">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<div class="grain"></div>
+<nav class="site-nav">
+  <a class="wordmark" href="/" data-wm aria-label="Sellby home">Sellby</a>
+  <div class="links"><a href="/#how">How it works</a><a href="/scorecard" aria-current="page">Scorecard</a></div>
+</nav>
+
+<main class="col">
+  <header class="sc-head">
+    <h1>Scorecard</h1>
+    <p class="lede" id="summary">Reading the scorecard…</p>
+  </header>
+
+  <section class="block" id="results" hidden></section>
+
+  <section class="block">
+    <h2>Fixed before the test</h2>
+    <p class="lede">The model, its thresholds and the test window are written to Solana before the window opens, so none of them can move once outcomes come in. <a class="more" href="https://github.com/RaYYeR220/sellby/blob/main/eval/PREREGISTRATION.md">Read the pre-registration →</a></p>
+    <dl class="card kv" id="prereg">
+      <div><dt>Model fingerprint</dt><dd id="modelHash">…</dd></div>
+      <div><dt>Test window</dt><dd id="window"><span class="num">Dec 11, 00:00</span> → <span class="num">Dec 14, 12:00</span> UTC. The last outcomes are final on Dec 15, 12:00 UTC.</dd></div>
+      <div><dt>Counts as dead</dt><dd>24 hours after the snapshot, the price is at or below 10% of the snapshot price, or under $1,000 is left in the pool.</dd></div>
+      <div><dt>Tokens tested</dt><dd id="universe">Every new Solana token with at least $5k of liquidity at its snapshot, 30 minutes after launch. Snapshots at 2, 6 and 24 hours are reported separately.</dd></div>
+      <div><dt>Sellby’s calls</dt><dd id="thresholds">Likely dead at a probability of 0.80 or more; Holding up below 0.50; Coin flip in between.</dd></div>
+      <div><dt>Compared with</dt><dd>The authority checklist (mint or freeze authority still live), the full checklist (that, or top 10 holders over 30%, or the creator over 10%), CoinGecko’s GT Score below 75, and flagging every token.</dd></div>
+      <div><dt>Server wallet</dt><dd id="wallet">…</dd></div>
+    </dl>
+  </section>
+
+  <section class="block">
+    <h2>On-chain commitments</h2>
+    <p class="lede">One memo for the model before the window opens, then one per hour of the window with a Merkle root over that hour’s calls, about a day before their outcomes exist.</p>
+    <div class="card commits" id="commits"><p class="empty">Reading Solana commitments…</p></div>
+  </section>
+</main>
+
+<footer class="site col">
+  <div class="row">
+    <a class="wordmark" href="/" data-wm aria-label="Sellby home">Sellby</a>
+    <div class="links"><a href="https://github.com/RaYYeR220/sellby">GitHub</a><a href="/">Home</a><a href="https://github.com/RaYYeR220/sellby/releases/latest">Download the APK</a></div>
+  </div>
+  <div class="fine"><span>Sellby never holds keys or funds. Your wallet signs everything on your phone.</span><a class="cg" href="https://www.coingecko.com/en/api" target="_blank" rel="noopener"><img src="/assets/coingecko.svg" alt="CoinGecko" width="82" height="18"><span>Data by CoinGecko API</span></a></div>
+</footer>
+
+<script src="/assets/engine.js"></script>
+<script src="/assets/api.js"></script>
+<script src="/assets/scorecard.js"></script>
+</body>
+</html>

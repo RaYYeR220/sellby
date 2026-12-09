@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Sellby verdict</title>
+<meta name="description" content="A token checked by Sellby: how long the past tokens most like it lasted, from CoinGecko data.">
+<meta name="theme-color" content="#e5e2db">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.png" type="image/png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sellby">
+<meta property="og:title" content="A Sellby verdict">
+<meta property="og:description" content="How long the past tokens most like this one lasted, from CoinGecko data.">
+<meta property="og:image" content="https://getsellby.vercel.app/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getsellby.vercel.app/og.png">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://34-159-117-35.sslip.io" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@500,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/h.css">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<div class="grain"></div>
+<nav class="site-nav">
+  <a class="wordmark" href="/" data-wm aria-label="Sellby home">Sellby</a>
+  <div class="links"><a href="/#how">How it works</a><a href="/scorecard">Scorecard</a></div>
+</nav>
+
+<main class="t-main">
+  <div class="t-card" id="frame">
+    <article class="sc" id="card" aria-live="polite">
+      <header class="sh"><span class="wordmark" data-wm>Sellby</span><span class="date num" id="date"></span></header>
+      <div class="holder" id="holder"></div>
+      <div class="ft"><span>Share any Solana token to Sellby</span><span>Data by CoinGecko API</span></div>
+    </article>
+  </div>
+  <div class="t-side">
+    <h1 id="title">Checking…</h1>
+    <p class="lede" id="lede">Reading this token’s verdict from Sellby.</p>
+    <div class="btns">
+      <a class="btn ink" id="open" href="sellby://">Open in Sellby</a>
+      <a class="btn plain" href="https://github.com/RaYYeR220/sellby/releases/latest">Get the app <span aria-hidden="true">↓</span></a>
+    </div>
+    <p class="fine" id="fine">Open in Sellby needs the app on your Android phone. No app yet? Get the APK; it’s free.</p>
+    <p class="mint" id="mint"></p>
+    <a class="cg" href="https://www.coingecko.com/en/api" target="_blank" rel="noopener"><img src="/assets/coingecko.svg" alt="CoinGecko" width="82" height="18"><span>Data by CoinGecko API</span></a>
+  </div>
+</main>
+
+<script src="/assets/engine.js"></script>
+<script src="/assets/api.js"></script>
+<script src="/assets/share.js"></script>
+</body>
+</html>

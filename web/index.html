@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sellby · every token has a sell-by date</title>
+<meta name="description" content="Share a brand-new Solana token to Sellby and see in three seconds how long the 100 tokens most like it lasted. Built on CoinGecko data, checked in public on Solana.">
+<meta name="theme-color" content="#e5e2db">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sellby">
+<meta property="og:title" content="Sellby · every token has a sell-by date">
+<meta property="og:description" content="In three seconds, Sellby shows how long the 100 tokens most like yours lasted.">
+<meta property="og:url" content="https://getsellby.vercel.app/">
+<meta property="og:image" content="https://getsellby.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://getsellby.vercel.app/og.png">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://34-159-117-35.sslip.io" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@500,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/h.css">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+  /* The verdict screen running inside a CSS-built phone, orbited by two notifications. Headline left,
+     phone right. Laid out at 1440×900 and scaled by min(w/1440, h/900) above 860px. ?hold · ?t=<ms> */
+  body { overflow-x: hidden; }
+  .wrap { position: relative; overflow: hidden; }
+  .pool { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(34% 52% at 66% 56%, color-mix(in srgb, var(--card) 60%, transparent), transparent 72%); }
+  .stage { position: relative; width: 1440px; height: 900px; left: 50%; margin-left: -720px; transform-origin: 50% 0; }
+  .split { position: absolute; inset: 76px 0 0 0; }
+  .copy { position: absolute; left: 104px; top: 178px; width: 600px; }
+  h1 { font: 500 84px/.96 var(--display); letter-spacing: -.045em; }
+  .sub { margin-top: 28px; max-width: 430px; font: 400 18px/27px var(--ui); color: var(--muted); text-wrap: pretty; }
+  .cta { margin-top: 32px; }
+  .cta .btn { height: 52px; padding: 0 26px; }
+  .proof { margin-top: 18px; max-width: 470px; font: 500 13.5px/20px var(--ui); color: var(--muted); }
+  .proof a { color: var(--ink); }
+  .proof a:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--hair2); }
+  .note { margin-top: 26px; max-width: 440px; display: grid; grid-template-columns: 8px 1fr; gap: 0 11px; font: 500 13px/20px var(--ui); color: var(--muted); }
+  .note[hidden] { display: none; }
+  .note i { width: 8px; height: 8px; margin-top: 6px; border-radius: 99px; background: var(--lime); box-shadow: 0 0 0 1px #1a191626; animation: beat 2.4s var(--ease) infinite; }
+  .note b { color: var(--ink); font-weight: 600; }
+  @keyframes beat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.35); } }
+
+  .device { position: absolute; left: 752px; top: 22px; }
+  .phone { position: relative; width: 350px; height: 752px; padding: 10px; border-radius: 41px; background: #1d1c19;
+    box-shadow: inset 0 0 0 1.5px #3b3934, inset 0 0 0 3px #1d1c19, 0 0 0 1px #1a191612, 0 50px 90px -40px #1a191666, 0 18px 30px -18px #1a191640; }
+  .phone::before { content: ''; position: absolute; right: -2px; top: 170px; width: 3px; height: 64px; border-radius: 2px; background: #2b2a26; }
+  .viewport { position: relative; width: 330px; height: 732px; border-radius: 31px; overflow: hidden; background: var(--ground); }
+  .viewport .cam { position: absolute; z-index: 9; left: 50%; top: 10px; width: 11px; height: 11px; margin-left: -5.5px; border-radius: 99px; background: #0d0d0c; }
+  .screen.framed { position: absolute; left: 0; top: 0; width: 412px; height: 915px; transform: scale(.8); transform-origin: 0 0; overflow: hidden; pointer-events: none; }
+  .framed .snack { display: none; }
+  .framed .page { position: absolute; top: 32px; left: 0; right: 0; bottom: 0; overflow: hidden; background: var(--ground); }
+  .framed .actions { position: absolute; left: 0; right: 0; bottom: 0; }
+
+  .notif { position: absolute; z-index: 4; width: 330px; padding: 14px 16px; border-radius: 24px; background: var(--card);
+    box-shadow: 0 0 0 1px var(--hair), 0 24px 48px -22px #1a191652, 0 6px 14px -8px #1a19161f; text-align: left; }
+  .notif[hidden] { display: none; }
+  .notif .nh { display: flex; align-items: center; gap: 7px; font: 500 12px/1.2 var(--ui); color: var(--muted); white-space: nowrap; min-width: 0; }
+  .notif .nh span { overflow: hidden; text-overflow: ellipsis; }
+  .notif .nh .glyph { width: 13px; height: 13px; color: var(--ink); }
+  .notif .nb { margin-top: 10px; display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: start; }
+  .notif .nb b { display: block; font: 700 14.5px/19px var(--ui); letter-spacing: -.005em; }
+  .notif .nb p { margin-top: 2px; font: 400 14px/19px var(--ui); color: color-mix(in srgb, var(--ink) 78%, transparent); }
+  .notif .av { width: 38px; height: 38px; }
+  .notif .na { margin-top: 12px; display: flex; gap: 8px; }
+  .notif .na span { height: 32px; padding: 0 14px; border-radius: 12px; display: inline-flex; align-items: center; font: 600 13px/1 var(--ui); box-shadow: inset 0 0 0 1px var(--hair2); }
+  .n1 { left: 322px; top: 40px; width: 300px; opacity: 0; }
+  .n2 { left: -292px; top: 612px; width: 320px; visibility: hidden; opacity: 0; }
+  .attrline { position: absolute; left: 702px; width: 450px; top: 786px; display: flex; justify-content: center; }
+
+  @media (max-width: 860px) {
+    .stage { left: 0; margin: 0; width: auto; height: auto; transform: none !important; }
+    .wrap { height: auto !important; }
+    .site-nav .links { display: none; }
+    .split { position: static; display: flex; flex-direction: column; align-items: center; padding: 12px 20px 24px; }
+    .copy { display: contents; }
+    h1 { order: 1; font-size: 54px; line-height: .98; text-align: center; align-self: stretch; text-wrap: balance; }
+    .sub { order: 2; margin-top: 16px; font-size: 16.5px; line-height: 24px; text-align: center; }
+    .device { order: 3; position: relative; left: auto; top: auto; margin-top: 128px; width: 301px; height: 647px; }
+    .phone { transform: scale(.86); transform-origin: 0 0; }
+    .attrline { order: 4; position: static; width: auto; margin-top: 52px; }
+    .cta { order: 5; margin-top: 26px; width: 100%; } .cta .btn { width: 100%; }
+    .proof { order: 6; text-align: center; }
+    .note { order: 7; margin-top: 22px; }
+    .n1 { left: auto; right: -22px; top: -96px; width: 268px; }
+    .n2 { left: -22px; top: auto; bottom: -34px; width: 268px; }
+    .notif .na { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="grain"></div>
+<div class="wrap" id="wrap">
+  <div class="pool"></div>
+  <div class="stage" id="stage">
+    <nav class="site-nav">
+      <a class="wordmark" href="/" data-wm aria-label="Sellby">Sellby</a>
+      <div class="links"><a href="#how">How it works</a><a href="/scorecard">Scorecard</a></div>
+    </nav>
+    <section class="split">
+      <div class="copy">
+        <h1>Every token has a sell&#8209;by date.</h1>
+        <p class="sub">In three seconds, Sellby shows how long the 100 tokens most like yours lasted.</p>
+        <div class="cta"><a class="btn ink" href="https://github.com/RaYYeR220/sellby/releases/latest">Download the APK <span aria-hidden="true">↓</span></a></div>
+        <p class="proof">Every call is committed on Solana before its outcome is known · <a href="/scorecard">Scorecard&nbsp;→</a></p>
+        <p class="note" id="note" hidden><i></i><span id="noteText"></span></p>
+      </div>
+      <div class="device" id="device">
+        <div class="phone"><div class="viewport"><i class="cam"></i>
+          <div class="screen framed" id="scr" aria-label="The Sellby verdict screen"></div>
+        </div></div>
+        <aside class="notif n1" id="n1" hidden></aside>
+        <aside class="notif n2" id="n2" hidden></aside>
+      </div>
+      <a class="cg attrline" href="https://www.coingecko.com/en/api" target="_blank" rel="noopener"><img src="/assets/coingecko.svg" alt="CoinGecko" width="82" height="18"><span>Data by CoinGecko API</span></a>
+    </section>
+  </div>
+</div>
+
+<main class="col">
+  <section class="steps" id="how">
+    <h2 class="sec">How it works</h2>
+    <ol>
+      <li class="card step">
+        <span class="sn num">1</span>
+        <div class="art" aria-hidden="true"><span class="tile"><svg width="22" height="22" viewBox="0 0 20 20"><path d="M10 12.5V3M6.5 6.2 10 2.8l3.5 3.4M5 9.5H4.2v7.3h11.6V9.5H15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+        <h3>Share</h3>
+        <p>Share a new token’s link or address to Sellby from any app on your Seeker.</p>
+      </li>
+      <li class="card step">
+        <span class="sn num">2</span>
+        <div class="art" aria-hidden="true"><span class="tile ink" data-mark></span></div>
+        <h3>Verdict</h3>
+        <p>In about three seconds you see how long the past tokens most like it lasted, and why, from CoinGecko data.</p>
+      </li>
+      <li class="card step">
+        <span class="sn num">3</span>
+        <div class="art" aria-hidden="true"><span class="pill lime">Pass</span><span class="pill plain">Buy $20</span></div>
+        <h3>Pass or Buy</h3>
+        <p>Pass and your wallet signs the price into your ledger; buy and an exit alarm watches the pool for you.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="checked" id="checked">
+    <h2 class="sec">How it’s checked</h2>
+    <div class="body">
+      <p class="lede">Before the test opens, Sellby writes its model’s fingerprint, its thresholds and the test dates to Solana. Every hour of the test it posts a fingerprint of that hour’s calls, about a day before anyone knows how those tokens ended. Nothing can be changed after the fact.</p>
+      <p class="lede">Then the scorecard puts Sellby next to the rug checklists people use today and CoinGecko’s GT Score, and shows the result whichever way it goes.</p>
+      <dl class="card facts">
+        <div><dt>Test window</dt><dd><span class="num">Dec 11, 00:00</span> → <span class="num">Dec 14, 12:00</span> UTC</dd></div>
+        <div><dt>Counts as dead</dt><dd>24 hours later, the price is at or below 10% of what it was, or under $1,000 is left in its pool.</dd></div>
+        <div><dt>Tokens tested</dt><dd>Every new Solana token with at least $5k of liquidity 30 minutes after launch.</dd></div>
+      </dl>
+      <a class="more" href="/scorecard">See the scorecard →</a>
+    </div>
+  </section>
+</main>
+
+<footer class="site col">
+    <div class="row">
+      <a class="wordmark" href="/" data-wm aria-label="Sellby">Sellby</a>
+      <div class="links"><a href="https://github.com/RaYYeR220/sellby">GitHub</a><a href="/scorecard">Scorecard</a><a href="https://github.com/RaYYeR220/sellby/releases/latest">Download the APK</a></div>
+    </div>
+    <div class="fine"><span>Sellby never holds keys or funds. Your wallet signs everything on your phone.</span><a class="cg" href="https://www.coingecko.com/en/api" target="_blank" rel="noopener"><img src="/assets/coingecko.svg" alt="CoinGecko" width="82" height="18"><span>Data by CoinGecko API</span></a></div>
+</footer>
+
+<script src="/assets/engine.js"></script>
+<script src="/assets/api.js"></script>
+<script src="/assets/landing.js"></script>
+</body>
+</html>
