@@ -143,24 +143,23 @@ export function createRecorder({ cg, db, predictor, now = Date.now, log = () => 
     return { taken, skipped };
   }
 
+  /** All offsets that are due are read in one batch of /pools/multi calls (30 pools per call). */
   async function checkpointsDue(): Promise<number> {
+    const due = OFFSETS.flatMap((offset) => db.dueCheckpoints(offset, now(), OFFSET_SECONDS[offset]).map((s) => ({ s, offset })));
+    if (due.length === 0) return 0;
+    const found = await multi([...new Set(due.map((d) => d.s.pool))]);
     let written = 0;
-    for (const offset of OFFSETS) {
-      const due = db.dueCheckpoints(offset, now(), OFFSET_SECONDS[offset]);
-      if (due.length === 0) continue;
-      const found = await multi([...new Set(due.map((d) => d.pool))]);
-      for (const s of due) {
-        const res = found.get(s.pool);
-        if (!res) continue;
-        db.insertCheckpoint({
-          snapshot_id: s.id,
-          offset,
-          price_usd: num(res.attributes.base_token_price_usd),
-          reserve_usd: num(res.attributes.reserve_in_usd),
-          taken_at: iso(now()),
-        });
-        written++;
-      }
+    for (const { s, offset } of due) {
+      const res = found.get(s.pool);
+      if (!res) continue;
+      db.insertCheckpoint({
+        snapshot_id: s.id,
+        offset,
+        price_usd: num(res.attributes.base_token_price_usd),
+        reserve_usd: num(res.attributes.reserve_in_usd),
+        taken_at: iso(now()),
+      });
+      written++;
     }
     return written;
   }

@@ -67,6 +67,22 @@ describe("recorder", () => {
     expect(db.trainingRows("30m")[0]!.checkpoints).toHaveLength(5);
   });
 
+  it("reads checkpoints that fall due together in one /pools/multi batch", async () => {
+    let t = T0;
+    const db = openDb(":memory:");
+    const { cg, calls } = stub();
+    const rec = createRecorder({ cg, db, now: () => t });
+    rec.onNewToken(graduated("P1"));
+    t = T0 + 30 * 60e3;
+    await rec.tick(); // 30m snapshot
+    // Three hours on, the 30m snapshot's 1h and 3h checkpoints are both due, and the 2h snapshot is due too.
+    t = T0 + 30 * 60e3 + 3 * 3600e3 + 60e3;
+    calls.length = 0;
+    expect((await rec.tick()).checkpoints).toBe(2);
+    // one call for the 2h snapshot, one for both checkpoints (previously one per offset)
+    expect(calls.filter((c) => c.startsWith("multi:"))).toEqual(["multi:1", "multi:1"]);
+  });
+
   it("drops checkpoints more than 6 hours late rather than recording stale data", async () => {
     let t = T0;
     const db = openDb(":memory:");

@@ -104,7 +104,7 @@ if (process.env.RECORDER !== "off") {
       .tick()
       .then((r) => (r.snapshots || r.checkpoints) && log(`recorder +${r.snapshots} snapshots +${r.checkpoints} checkpoints${r.skipped ? ` (${r.skipped} skipped)` : ""}`))
       .catch((e) => log(`recorder: ${e.message}`));
-  }, 20_000);
+  }, Number(process.env.RECORDER_TICK_MS) || 60_000); // a minute fills /pools/multi batches; snapshots land within a minute of their age
 }
 setInterval(() => void watcher.pollLiquidity().catch((e) => log(`lp: ${e.message}`)), 60_000);
 
