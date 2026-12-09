@@ -15,7 +15,7 @@ import {
 import { getAddMemoInstruction } from "@solana-program/memo";
 
 export function modelMemo(sha256: string, thr: { likelyDead: number; coinFlip: number }, window: { from: string; to: string }): string {
-  return `sellby:v1:model:${sha256}:thr:${thr.likelyDead.toFixed(2)}/${thr.coinFlip.toFixed(2)}:window:${window.from.slice(0, 10)}/${window.to.slice(0, 10)}`;
+  return `sellby:v1:model:${sha256}:thr:${thr.likelyDead.toFixed(2)}/${thr.coinFlip.toFixed(2)}:window:${window.from.slice(0, 13)}/${window.to.slice(0, 13)}`;
 }
 
 export function hourMemo(hourKey: string, n: number, root: string): string {

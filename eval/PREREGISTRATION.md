@@ -48,11 +48,11 @@ All methods see the same snapshot. No method sees anything after the snapshot.
 
 ## Window
 
-Snapshots taken from **2026-12-11 00:00 UTC** to **2026-12-14 23:59 UTC**. Outcomes are final 24 hours after each snapshot.
+Snapshots taken from **2026-12-11 00:00 UTC** to **2026-12-14 12:00 UTC** (3.5 days). Outcomes are final 24 hours after each snapshot, so the last one lands on 2026-12-15 12:00 UTC.
 
 ## Commitments on Solana
 
-- Before the window: `sellby:v1:model:<sha256 of models/v1.json>:thr:0.80/0.50:window:2026-12-11/2026-12-14`
+- Before the window: `sellby:v1:model:<sha256 of models/v1.json>:thr:0.80/0.50:window:2026-12-11T00/2026-12-14T12`
 - Every hour of the window: `sellby:v1:hour:<YYYY-MM-DDTHH>:n:<count>:root:<Merkle root>` over that hour's eval snapshots — each leaf is the SHA-256 of `{pool, mint, takenAt, featuresSha256, p, label}`. An hour's root is posted within minutes of the hour closing, so every prediction is on chain about 23 hours before its outcome exists.
 
 Anyone can recompute the model hash from `models/v1.json` and each hour's Merkle root from the exported snapshots (`eval/results/snapshots-<date>.jsonl`) with `pnpm verify`.

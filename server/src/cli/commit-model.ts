@@ -9,7 +9,7 @@ const { values } = parseArgs({
   options: {
     model: { type: "string", default: "models/v1.json" },
     from: { type: "string", default: "2026-12-11T00:00:00Z" },
-    to: { type: "string", default: "2026-12-14T23:59:59Z" },
+    to: { type: "string", default: "2026-12-14T12:00:00Z" },
     db: { type: "string" },
     "dry-run": { type: "boolean", default: false },
   },

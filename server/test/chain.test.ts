@@ -99,8 +99,8 @@ describe("SKR payments", () => {
 
 describe("memo text", () => {
   it("formats model and day commitments", () => {
-    expect(modelMemo("ab".repeat(32), { likelyDead: 0.8, coinFlip: 0.5 }, { from: "2026-12-11T00:00:00Z", to: "2026-12-14T23:59:59Z" })).toBe(
-      `sellby:v1:model:${"ab".repeat(32)}:thr:0.80/0.50:window:2026-12-11/2026-12-14`,
+    expect(modelMemo("ab".repeat(32), { likelyDead: 0.8, coinFlip: 0.5 }, { from: "2026-12-11T00:00:00Z", to: "2026-12-14T12:00:00Z" })).toBe(
+      `sellby:v1:model:${"ab".repeat(32)}:thr:0.80/0.50:window:2026-12-11T00/2026-12-14T12`,
     );
     expect(dayMemo("2026-12-11", 1234, "ff")).toBe("sellby:v1:day:2026-12-11:n:1234:root:ff");
   });
