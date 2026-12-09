@@ -26,7 +26,8 @@ export default function CheckScreen() {
   const [hint, setHint] = useState<string | null>(null)
   const [recent, setRecent] = useState<RecentCheck[]>([])
   const fresh = useQuery({ queryKey: ['fresh'], queryFn: api.fresh, refetchInterval: 60_000 })
-  const launches = (fresh.data?.items ?? []).slice(0, 6)
+  // One row per token: a mint can have several new pools.
+  const launches = (fresh.data?.items ?? []).filter((l, i, all) => all.findIndex((x) => x.mint === l.mint) === i).slice(0, 6)
 
   useFocusEffect(
     useCallback(() => {
