@@ -1,56 +1,51 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { router, useFocusEffect } from 'expo-router'
 import { useCallback, useMemo, useState } from 'react'
-import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { StyleSheet, Text, View } from 'react-native'
 
 import { api, ApiError, getSession } from '@/api/client'
-import type { Holding } from '@/api/contract'
+import type { Holding, SessionResponse } from '@/api/contract'
 import { registerForAlarms } from '@/features/push/push'
 import { recentChecks } from '@/features/recent/recent'
-import { useSellbyWallet } from '@/features/sellby/use-sellby-wallet'
-import { MicroHundred } from '@/features/survival/hundred'
-import { fmtClock, fmtPrice, fmtUsd } from '@/ui/format'
-import { Button, Card } from '@/ui/kit'
-import { ScreenHeader, SectionTitle } from '@/ui/screen'
-import { color, font, LABEL_TEXT, objectColors, radius, space, tnum, type } from '@/ui/theme'
+import { fmtPrice, fmtUsd, fmtWhen } from '@/ui/format'
+import { Button, ErrorNote, Foot, ListCard, LoadingNote, Note, Tap, Toggle } from '@/ui/kit'
+import { SectionTitle, TabScreen } from '@/ui/screen'
+import { SignInCard } from '@/ui/sign-in-card'
+import { TokenMark } from '@/ui/token-mark'
+import { color, layout, rowLabelText, type } from '@/ui/theme'
 
-function HoldingRow({ h, first, onToggle }: { h: Holding; first: boolean; onToggle: (on: boolean) => void }) {
+/** H1 holdings row: mark · symbol and value · plain-text label · watch switch; an exit check sits under it, no box. */
+function HoldingRow({ h, first, watched, onToggle }: { h: Holding; first: boolean; watched: boolean; onToggle: (on: boolean) => void }) {
   const neighbors = useMemo(() => recentChecks().find((r) => r.mint === h.mint)?.neighbors ?? [], [h.mint])
-  const meta = [fmtPrice(h.priceUsd), h.valueUsd != null ? `${fmtUsd(h.valueUsd)} held` : null, h.label ? LABEL_TEXT[h.label] : null].filter(Boolean).join(' · ')
+  const meta = h.valueUsd != null ? `${fmtUsd(h.valueUsd)} held` : fmtPrice(h.priceUsd)
+  const label = rowLabelText(h.label)
   return (
-    <View style={[styles.row, !first && styles.rowDivider]}>
-      <View style={styles.rowMain}>
-        <View style={styles.micro}>
-          {neighbors.length ? <MicroHundred neighbors={neighbors} seed={h.mint} colors={objectColors} size={32} /> : <View style={styles.microEmpty} />}
-        </View>
-        <Pressable style={styles.rowText} onPress={() => router.push({ pathname: '/verdict/[mint]', params: { mint: h.mint } })} accessibilityRole="button" accessibilityHint="Opens the verdict">
-          <Text style={styles.sym} numberOfLines={1}>
+    <View style={!first && styles.divider}>
+      <Tap
+        style={styles.row}
+        onPress={() => router.push({ pathname: '/verdict/[mint]', params: { mint: h.mint } })}
+        accessibilityRole="button"
+        accessibilityLabel={`$${h.symbol}, ${meta}${label ? `, ${label}` : ''}`}
+        accessibilityHint="Opens the verdict"
+      >
+        <TokenMark symbol={h.symbol} seed={h.mint} neighbors={neighbors} />
+        <View style={styles.text}>
+          <Text style={type.tk} numberOfLines={1}>
             ${h.symbol}
           </Text>
-          <Text style={styles.meta} numberOfLines={1}>
+          <Text style={type.meta} numberOfLines={1}>
             {meta}
           </Text>
-        </Pressable>
-        <Switch
-          value={h.watched}
-          onValueChange={onToggle}
-          trackColor={{ true: color.ink, false: color.back2 }}
-          thumbColor={color.card}
-          accessibilityLabel={`Exit alarms for ${h.symbol}`}
-        />
-      </View>
+        </View>
+        {label ? <Text style={type.rowLabel}>{label}</Text> : null}
+        <Toggle value={watched} onChange={onToggle} label={`Exit alarms for $${h.symbol}`} />
+      </Tap>
       {h.lastAlarm ? (
         <View style={styles.alarm}>
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text style={styles.alarmTitle}>Exit check · {fmtClock(h.lastAlarm.at)}</Text>
-            <Text style={styles.alarmBody} numberOfLines={2}>
-              {h.lastAlarm.body}
-            </Text>
-          </View>
-          <Pressable style={styles.exitBtn} onPress={() => router.push({ pathname: '/exit/[mint]', params: { mint: h.mint } })} accessibilityRole="button">
-            <Text style={styles.exitText}>Exit now</Text>
-          </Pressable>
+          <Text style={[type.meta, { flex: 1 }]} numberOfLines={1}>
+            Exit check sent {fmtWhen(h.lastAlarm.at)}
+          </Text>
+          <Button label="Exit now" size="small" onPress={() => router.push({ pathname: '/exit/[mint]', params: { mint: h.mint } })} />
         </View>
       ) : null}
     </View>
@@ -58,12 +53,11 @@ function HoldingRow({ h, first, onToggle }: { h: Holding; first: boolean; onTogg
 }
 
 export default function HoldingsScreen() {
-  const insets = useSafeAreaInsets()
-  const wallet = useSellbyWallet()
   const qc = useQueryClient()
   const [signedIn, setSignedIn] = useState(Boolean(getSession()))
   const [note, setNote] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
+  /** Switches flip at once; the server's answer replaces this when the list refetches. */
+  const [pending, setPending] = useState<Record<string, boolean>>({})
   const q = useQuery({ queryKey: ['holdings'], queryFn: api.holdings, enabled: signedIn })
 
   useFocusEffect(
@@ -72,23 +66,15 @@ export default function HoldingsScreen() {
     }, []),
   )
 
-  async function connect() {
-    setBusy(true)
-    setNote(null)
-    try {
-      const s = await wallet.signIn()
-      setSignedIn(true)
-      if (s.pro.via === 'sgt') setNote('Seeker Genesis holder: Pro is on, so you can watch everything you hold.')
-      await registerForAlarms()
-    } catch (e) {
-      setNote(e instanceof ApiError ? (e.hint ?? e.code) : 'The wallet did not sign in.')
-    } finally {
-      setBusy(false)
-    }
+  async function onSignedIn(s: SessionResponse) {
+    setSignedIn(true)
+    setNote(s.pro.via === 'sgt' ? 'Seeker Genesis holder: Pro is on, so you can watch everything you hold.' : null)
+    await registerForAlarms()
   }
 
   async function toggle(mint: string, on: boolean) {
     setNote(null)
+    setPending((p) => ({ ...p, [mint]: on }))
     try {
       if (on) {
         await api.watch(mint)
@@ -98,99 +84,73 @@ export default function HoldingsScreen() {
       await qc.invalidateQueries({ queryKey: ['holdings'] })
     } catch (e) {
       if (e instanceof ApiError && e.code === 'pro_required') setNote('Free accounts watch 3 tokens. Unlock Pro on the You tab to watch more.')
-      else setNote(e instanceof ApiError ? (e.hint ?? e.code) : 'Could not change the watch.')
+      else setNote(e instanceof ApiError ? (e.hint ?? e.code) : 'Could not change the alarm. Try again.')
+    } finally {
+      setPending(({ [mint]: _, ...rest }) => rest)
     }
   }
 
   const items = q.data?.items ?? []
-  const watching = items.filter((i) => i.watched)
-  const others = items.filter((i) => !i.watched)
+  const isWatched = (h: Holding) => pending[h.mint] ?? h.watched
+  const watching = items.filter((h) => h.watched)
+  const others = items.filter((h) => !h.watched)
+
+  const list = (rows: Holding[]) => (
+    <ListCard>
+      {rows.map((h, i) => (
+        <HoldingRow key={h.mint} h={h} first={i === 0} watched={isWatched(h)} onToggle={(on) => void toggle(h.mint, on)} />
+      ))}
+    </ListCard>
+  )
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={{ paddingHorizontal: space(6), paddingTop: insets.top + space(2), paddingBottom: space(10) }}>
-      <ScreenHeader title="Holdings" sub="Sellby watches the pool of everything you hold and sends an exit check the moment one starts draining." />
+    <TabScreen title="Holdings" sub="Sellby watches the pool of everything you hold and sends an exit check the moment one starts draining.">
+      {!signedIn ? <SignInCard text="Sign in to see what this wallet holds and switch on exit alarms." onSignedIn={(s) => void onSignedIn(s)} /> : null}
 
-      {!signedIn ? (
-        <Card style={{ gap: space(3) }}>
-          <Text style={type.body}>Sign in with your wallet. It costs nothing and moves no funds.</Text>
-          <Button label="Connect wallet" kind="ink" busy={busy} onPress={() => void connect()} />
-        </Card>
-      ) : null}
+      {note ? <Note>{note}</Note> : null}
 
-      {note ? (
-        <Card style={{ marginBottom: space(3) }}>
-          <Text style={type.body}>{note}</Text>
-        </Card>
-      ) : null}
-
-      {signedIn && q.isLoading ? <Text style={type.readout}>Reading your wallet from CoinGecko…</Text> : null}
+      {signedIn && q.isLoading ? <LoadingNote text="Reading your wallet…" /> : null}
       {signedIn && q.isError ? (
-        <Card style={{ gap: space(3) }}>
-          <Text style={type.body}>{q.error instanceof ApiError ? (q.error.hint ?? q.error.code) : 'Could not read your wallet.'}</Text>
-          <Button label="Try again" kind="secondary" onPress={() => void q.refetch()} />
-        </Card>
+        <ErrorNote message={q.error instanceof ApiError ? (q.error.hint ?? q.error.code) : 'Could not read your wallet.'} onRetry={() => void q.refetch()} />
       ) : null}
 
       {signedIn && q.isSuccess ? (
         <>
-          {q.data.totalUsd != null ? <Text style={[type.readout, { marginBottom: space(2), marginHorizontal: 4 }]}>{fmtUsd(q.data.totalUsd)} on Solana</Text> : null}
           {watching.length ? (
             <>
               <SectionTitle>Watching</SectionTitle>
-              <Card style={styles.list}>
-                {watching.map((h, i) => (
-                  <HoldingRow key={h.mint} h={h} first={i === 0} onToggle={(on) => void toggle(h.mint, on)} />
-                ))}
-              </Card>
+              {list(watching)}
             </>
           ) : null}
           {others.length ? (
             <>
               <SectionTitle>{watching.length ? 'Not watched' : 'Your tokens'}</SectionTitle>
-              <Card style={styles.list}>
-                {others.map((h, i) => (
-                  <HoldingRow key={h.mint} h={h} first={i === 0} onToggle={(on) => void toggle(h.mint, on)} />
-                ))}
-              </Card>
+              <Text style={[type.small, styles.caption]}>Switch one on to get an exit check when its pool starts draining. Free accounts watch 3.</Text>
+              {list(others)}
             </>
           ) : null}
-          {!items.length ? <Text style={type.body}>No Solana tokens worth more than $0.50 in this wallet.</Text> : null}
-          <View style={styles.foot}>
-            <Text style={styles.src}>Data by CoinGecko API</Text>
-            <Text style={styles.src}>Free: 3 alarms · Pro: unlimited</Text>
+          {!items.length ? <Note>No Solana tokens worth more than $0.50 in this wallet.</Note> : null}
+          <View style={{ marginTop: 2 }}>
+            <Foot right={q.data.totalUsd != null ? `${fmtUsd(q.data.totalUsd)} in this wallet` : undefined} />
           </View>
         </>
       ) : null}
-    </ScrollView>
+    </TabScreen>
   )
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: color.ground },
-  list: { paddingVertical: 0, paddingHorizontal: 16 },
-  row: { paddingVertical: 14, gap: 10 },
-  rowDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.hair2 },
-  rowMain: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  micro: { width: 32, height: 32 },
-  microEmpty: { width: 32, height: 32, borderRadius: 8, backgroundColor: color.back2 },
-  rowText: { flex: 1, gap: 3 },
-  sym: { fontFamily: font.uiSemi, fontSize: 16, lineHeight: 19, color: color.ink },
-  meta: { fontFamily: font.ui, fontSize: 12.5, lineHeight: 16, color: color.muted, ...tnum },
+  divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.hair2 },
+  row: { minHeight: layout.row, flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: layout.card, paddingVertical: 12 },
+  text: { flex: 1, gap: 4, minWidth: 0 },
   alarm: {
-    marginLeft: 44,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: color.back1,
-    borderRadius: 14,
-    paddingVertical: 10,
-    paddingLeft: 12,
-    paddingRight: 8,
+    marginTop: -4,
+    marginBottom: 16,
+    marginLeft: layout.card + 32 + 14,
+    marginRight: layout.card,
   },
-  alarmTitle: { fontFamily: font.uiSemi, fontSize: 13, lineHeight: 17, color: color.ink, ...tnum },
-  alarmBody: { fontFamily: font.uiRegular, fontSize: 13, lineHeight: 17, color: color.muted },
-  exitBtn: { height: 36, paddingHorizontal: 14, borderRadius: radius.btn - 4, backgroundColor: color.lime, alignItems: 'center', justifyContent: 'center' },
-  exitText: { fontFamily: font.uiSemi, fontSize: 14, color: color.onLime },
-  foot: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 4, paddingTop: space(3) },
-  src: { fontFamily: font.ui, fontSize: 12, lineHeight: 16, color: color.muted },
+  caption: { marginTop: -4, marginHorizontal: 4 },
 })

@@ -2,17 +2,16 @@ import Ionicons from '@expo/vector-icons/Ionicons'
 import * as Clipboard from 'expo-clipboard'
 import { router, useFocusEffect } from 'expo-router'
 import { useCallback, useState } from 'react'
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { ActivityIndicator, StyleSheet, Text, TextInput, View } from 'react-native'
 
 import { ApiError } from '@/api/client'
 import { recentChecks, type RecentCheck } from '@/features/recent/recent'
 import { looksLikeToken, openFromText } from '@/features/sellby/open-resolution'
-import { MicroHundred } from '@/features/survival/hundred'
-import { fmtClock } from '@/ui/format'
-import { Card } from '@/ui/kit'
-import { ScreenHeader, SectionTitle } from '@/ui/screen'
-import { color, font, LABEL_TEXT, objectColors, radius, space, type } from '@/ui/theme'
+import { fmtWhen } from '@/ui/format'
+import { Button, Foot, ListCard, ListRow, Note, Tap } from '@/ui/kit'
+import { SectionTitle, TabScreen } from '@/ui/screen'
+import { TokenMark } from '@/ui/token-mark'
+import { color, font, LABEL_TEXT, layout, radius, rowLabelText, type } from '@/ui/theme'
 
 function shorten(s: string) {
   const t = s.replace(/\s+/g, ' ').trim()
@@ -20,7 +19,6 @@ function shorten(s: string) {
 }
 
 export default function CheckScreen() {
-  const insets = useSafeAreaInsets()
   const [text, setText] = useState('')
   const [clip, setClip] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
@@ -35,11 +33,13 @@ export default function CheckScreen() {
   )
 
   async function check(input: string, key: string) {
-    if (!input.trim()) return
+    if (!input.trim() || busy) return
     setBusy(key)
     setHint(null)
     try {
-      setHint(await openFromText(input))
+      const h = await openFromText(input)
+      setHint(h)
+      if (!h && key === 'input') setText('')
     } catch (e) {
       setHint(e instanceof ApiError ? (e.hint ?? e.code) : 'Could not reach Sellby. Check your connection.')
     } finally {
@@ -47,20 +47,28 @@ export default function CheckScreen() {
     }
   }
 
-  return (
-    <ScrollView
-      style={styles.screen}
-      keyboardShouldPersistTaps="handled"
-      contentContainerStyle={{ paddingHorizontal: space(6), paddingTop: insets.top + space(2), paddingBottom: space(10), gap: space(3) }}
-    >
-      <ScreenHeader title="Check a token" sub="Paste an address or a link. Or share a token to Sellby straight from X or Telegram." />
+  async function paste() {
+    const s = (await Clipboard.getStringAsync()).trim()
+    if (s) {
+      setText(s)
+      setHint(null)
+    } else setHint('Your clipboard is empty. Copy a token address or a link first.')
+  }
 
-      <View style={styles.inputCard}>
+  return (
+    <TabScreen title="Check a token" sub="Paste an address or a link. Or share a token to Sellby straight from X or Telegram.">
+      <View style={styles.field}>
         <TextInput
           value={text}
-          onChangeText={setText}
+          onChangeText={(t) => {
+            setText(t)
+            if (hint) setHint(null)
+          }}
           placeholder="Token address or link"
           placeholderTextColor={color.muted}
+          cursorColor={color.ink}
+          selectionColor={color.lime}
+          selectionHandleColor={color.ink}
           autoCapitalize="none"
           autoCorrect={false}
           style={styles.input}
@@ -68,108 +76,109 @@ export default function CheckScreen() {
           returnKeyType="search"
           accessibilityLabel="Token address, link or ticker"
         />
-        {text ? (
-          <Pressable style={styles.inlineBtn} onPress={() => void check(text, 'input')} disabled={busy === 'input'}>
-            <Text style={styles.inlineBtnText}>{busy === 'input' ? 'Checking…' : 'Check'}</Text>
-          </Pressable>
-        ) : (
-          <Pressable style={styles.inlineBtn} onPress={() => void Clipboard.getStringAsync().then((s) => s && setText(s.trim()))}>
-            <Text style={styles.inlineBtnText}>Paste</Text>
-          </Pressable>
-        )}
+        <Tap
+          style={styles.fieldBtn}
+          hitSlop={4}
+          accessibilityRole="button"
+          accessibilityLabel={text ? 'Check' : 'Paste'}
+          disabled={busy === 'input'}
+          onPress={() => (text ? void check(text, 'input') : void paste())}
+        >
+          {busy === 'input' ? <ActivityIndicator color={color.ink} size="small" /> : <Text style={styles.fieldBtnText}>{text ? 'Check' : 'Paste'}</Text>}
+        </Tap>
       </View>
 
-      <Pressable style={styles.scanBtn} onPress={() => router.push('/scan')} accessibilityRole="button">
-        <Ionicons name="qr-code-outline" size={18} color={color.ink} />
-        <Text style={styles.scanText}>Scan QR code</Text>
-      </Pressable>
+      {hint ? <Note>{hint}</Note> : null}
+
+      <Button label="Scan QR code" kind="secondary" icon="qr-code-outline" onPress={() => router.push('/scan')} />
 
       {clip && clip !== text ? (
-        <Card style={styles.clipCard}>
+        <Tap style={styles.clip} onPress={() => void check(clip, 'clip')} accessibilityRole="button" accessibilityLabel={`Check what's on your clipboard: ${shorten(clip)}`}>
           <View style={{ flex: 1, gap: 2 }}>
-            <Text style={styles.small}>On your clipboard</Text>
+            <Text style={type.small}>On your clipboard</Text>
             <Text style={styles.clipValue} numberOfLines={1}>
               {shorten(clip)}
             </Text>
           </View>
-          <Pressable style={styles.inkBtn} onPress={() => void check(clip, 'clip')} disabled={busy === 'clip'}>
-            <Text style={styles.inkBtnText}>{busy === 'clip' ? '…' : 'Check'}</Text>
-          </Pressable>
-        </Card>
-      ) : null}
-
-      {hint ? (
-        <Card>
-          <Text style={type.body}>{hint}</Text>
-        </Card>
+          <View style={styles.clipGo}>
+            {busy === 'clip' ? <ActivityIndicator color={color.card} size="small" /> : <Text style={styles.clipGoText}>Check</Text>}
+          </View>
+        </Tap>
       ) : null}
 
       {recent.length ? (
         <>
           <SectionTitle>Recent checks</SectionTitle>
-          <Card style={{ paddingVertical: 0, paddingHorizontal: 16 }}>
+          <ListCard>
             {recent.map((r, i) => (
-              <Pressable
+              <ListRow
                 key={r.mint}
-                style={[styles.row, i > 0 && styles.rowDivider]}
+                first={i === 0}
                 onPress={() => router.push({ pathname: '/verdict/[mint]', params: { mint: r.mint, pool: r.pool } })}
-                accessibilityRole="button"
+                accessibilityLabel={`$${r.symbol || '?'}, ${LABEL_TEXT[r.label]}, checked ${fmtWhen(r.at)}`}
               >
-                <MicroHundred neighbors={r.neighbors} seed={r.mint} colors={objectColors} size={32} />
-                <View style={{ flex: 1, gap: 3 }}>
-                  <Text style={styles.sym} numberOfLines={1}>
+                <TokenMark symbol={r.symbol} seed={r.mint} neighbors={r.neighbors} />
+                <View style={styles.rowText}>
+                  <Text style={type.tk} numberOfLines={1}>
                     ${r.symbol || '?'}
                   </Text>
-                  <Text style={styles.small}>checked {fmtClock(r.at)}</Text>
+                  <Text style={type.meta} numberOfLines={1}>
+                    checked {fmtWhen(r.at)}
+                  </Text>
                 </View>
-                <Text style={styles.label}>{LABEL_TEXT[r.label]}</Text>
+                <Text style={type.rowLabel}>{rowLabelText(r.label)}</Text>
                 <Ionicons name="chevron-forward" size={16} color={color.muted} />
-              </Pressable>
+              </ListRow>
             ))}
-          </Card>
+          </ListCard>
         </>
       ) : null}
 
-      <Text style={[styles.small, { textAlign: 'center', marginTop: space(2) }]}>Data by CoinGecko API</Text>
-    </ScrollView>
+      <View style={{ marginTop: 2 }}>
+        <Foot />
+      </View>
+    </TabScreen>
   )
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: color.ground },
-  inputCard: {
+  field: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: color.card,
     borderRadius: radius.card,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: color.hair,
-    paddingLeft: 18,
+    paddingLeft: layout.card,
     paddingRight: 8,
-    height: 64,
+    height: 60,
   },
-  input: { flex: 1, fontFamily: font.uiRegular, fontSize: 16, color: color.ink, height: 64 },
-  inlineBtn: { height: 44, paddingHorizontal: 16, borderRadius: radius.btn - 2, borderWidth: StyleSheet.hairlineWidth, borderColor: color.hair2, alignItems: 'center', justifyContent: 'center', backgroundColor: color.card },
-  inlineBtnText: { fontFamily: font.uiSemi, fontSize: 15, color: color.ink },
-  scanBtn: {
-    height: 56,
-    borderRadius: radius.btn,
-    backgroundColor: color.card,
+  input: { flex: 1, fontFamily: font.uiRegular, fontSize: 16, color: color.ink, height: 60, paddingVertical: 0 },
+  fieldBtn: {
+    height: 44,
+    minWidth: 76,
+    paddingHorizontal: 16,
+    borderRadius: radius.small,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: color.hair2,
-    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 10,
   },
-  scanText: { fontFamily: font.uiSemi, fontSize: 16, color: color.ink },
-  clipCard: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 16 },
-  clipValue: { fontFamily: font.ui, fontSize: 15, color: color.ink },
-  inkBtn: { height: 40, paddingHorizontal: 16, borderRadius: radius.btn - 4, backgroundColor: color.ink, alignItems: 'center', justifyContent: 'center' },
-  inkBtnText: { fontFamily: font.uiSemi, fontSize: 14, color: color.card },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14 },
-  rowDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.hair2 },
-  sym: { fontFamily: font.uiSemi, fontSize: 16, color: color.ink },
-  small: { fontFamily: font.ui, fontSize: 12.5, lineHeight: 16, color: color.muted },
-  label: { fontFamily: font.ui, fontSize: 14, color: color.ink },
+  fieldBtnText: { fontFamily: font.uiSemi, fontSize: 15, color: color.ink },
+  clip: {
+    minHeight: 56,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingVertical: 8,
+    paddingLeft: 16,
+    paddingRight: 8,
+    borderRadius: radius.btn,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: color.hair2,
+  },
+  clipValue: { fontFamily: font.uiSemi, fontSize: 15, lineHeight: 20, color: color.ink },
+  clipGo: { height: 40, minWidth: 72, paddingHorizontal: 14, borderRadius: radius.small, backgroundColor: color.ink, alignItems: 'center', justifyContent: 'center' },
+  clipGoText: { fontFamily: font.uiSemi, fontSize: 14, color: color.card },
+  rowText: { flex: 1, gap: 4, minWidth: 0 },
 })

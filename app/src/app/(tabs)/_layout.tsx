@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Tabs } from 'expo-router'
-import type { ComponentProps } from 'react'
+import { useState, type ComponentProps } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
@@ -15,32 +15,49 @@ const ICONS: Record<string, [keyof typeof Ionicons.glyphMap, keyof typeof Ionico
   me: ['person-circle', 'person-circle-outline'],
 }
 
+/** M3 bottom navigation (H1 .bnav): a 64×32 indicator behind the icon, the pressed state washes the same pill. */
+function TabItem({ label, focused, icons, onPress }: { label: string; focused: boolean; icons: [keyof typeof Ionicons.glyphMap, keyof typeof Ionicons.glyphMap]; onPress: () => void }) {
+  const [kbFocus, setKbFocus] = useState(false)
+  return (
+    <Pressable
+      style={styles.item}
+      accessibilityRole="tab"
+      accessibilityState={{ selected: focused }}
+      accessibilityLabel={label}
+      onPress={onPress}
+      onFocus={() => setKbFocus(true)}
+      onBlur={() => setKbFocus(false)}
+    >
+      {({ pressed }) => (
+        <>
+          <View style={[styles.pill, focused && styles.pillOn, pressed && !focused && styles.pillPressed, kbFocus && styles.pillFocus]}>
+            <Ionicons name={focused ? icons[0] : icons[1]} size={20} color={focused ? color.ink : color.muted} />
+          </View>
+          <Text style={[styles.label, { color: focused ? color.ink : color.muted, fontFamily: focused ? font.uiSemi : font.ui }]}>{label}</Text>
+        </>
+      )}
+    </Pressable>
+  )
+}
+
 function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets()
   return (
-    <View style={[styles.bar, { paddingBottom: insets.bottom + 6 }]}>
+    <View style={[styles.bar, { paddingBottom: insets.bottom }]}>
       {state.routes.map((route, i) => {
         const focused = state.index === i
         const { options } = descriptors[route.key]!
-        const label = (options.title ?? route.name) as string
-        const [on, off] = ICONS[route.name] ?? ['ellipse', 'ellipse-outline']
         return (
-          <Pressable
+          <TabItem
             key={route.key}
-            style={styles.item}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: focused }}
-            accessibilityLabel={label}
+            label={(options.title ?? route.name) as string}
+            focused={focused}
+            icons={ICONS[route.name] ?? ['ellipse', 'ellipse-outline']}
             onPress={() => {
               const e = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true }) as { defaultPrevented?: boolean } | undefined
               if (!focused && !e?.defaultPrevented) navigateToTab(route.key)
             }}
-          >
-            <View style={[styles.pill, focused && styles.pillOn]}>
-              <Ionicons name={focused ? on : off} size={20} color={focused ? color.ink : color.muted} />
-            </View>
-            <Text style={[styles.label, { color: focused ? color.ink : color.muted, fontFamily: focused ? font.uiSemi : font.ui }]}>{label}</Text>
-          </Pressable>
+          />
         )
       })}
     </View>
@@ -59,9 +76,11 @@ export default function TabsLayout() {
 }
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: 'row', backgroundColor: color.ground, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.hair2, paddingTop: 8 },
-  item: { flex: 1, alignItems: 'center', gap: 4 },
-  pill: { width: 56, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
-  pillOn: { backgroundColor: color.back2 },
-  label: { fontSize: 12.5 },
+  bar: { flexDirection: 'row', backgroundColor: color.ground, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.hair2 },
+  item: { flex: 1, height: 80, alignItems: 'center', justifyContent: 'center', gap: 4 },
+  pill: { width: 64, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  pillOn: { backgroundColor: color.selected },
+  pillPressed: { backgroundColor: color.press },
+  pillFocus: { outlineWidth: 2, outlineColor: color.ink, outlineStyle: 'solid', outlineOffset: 2 },
+  label: { fontSize: 12, lineHeight: 16 },
 })
