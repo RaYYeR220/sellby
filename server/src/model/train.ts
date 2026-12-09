@@ -14,6 +14,7 @@ export interface LabeledRow {
   deadAt: NeighborRow["deadAt"];
   takenAt: string;
   mint: string;
+  reserveUsd: number | null;
 }
 
 export function labeledRows(db: Db, bucket: AgeBucket, window: { from?: string; to?: string }): LabeledRow[] {
@@ -21,7 +22,7 @@ export function labeledRows(db: Db, bucket: AgeBucket, window: { from?: string; 
   for (const r of db.trainingRows(bucket, window)) {
     const o = outcomeOf(r.price_usd, r.checkpoints);
     if (o.dead24 === null) continue;
-    out.push({ x: JSON.parse(r.features_json) as FeatureVector, y: o.dead24, deadAt: o.deadAt, takenAt: r.taken_at, mint: r.mint });
+    out.push({ x: JSON.parse(r.features_json) as FeatureVector, y: o.dead24, deadAt: o.deadAt, takenAt: r.taken_at, mint: r.mint, reserveUsd: r.reserve_usd });
   }
   return out;
 }
@@ -74,5 +75,7 @@ export function neighborPool(db: Db, artifact: ModelArtifact, bucket: AgeBucket)
     z: standardize(m, r.x),
     deadAt: r.deadAt,
     takenAt: r.takenAt,
+    mint: r.mint,
+    reserveUsd: r.reserveUsd,
   }));
 }

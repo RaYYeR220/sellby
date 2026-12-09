@@ -203,6 +203,7 @@ export function buildVerdict(inp: VerdictInput, ctx: ModelContext): Verdict {
     headline,
     sellBy: survival ? { medianLife: survival.medianLife, alive24: survival.alive24, n: survival.n } : null,
     survivalDots: survival ? survivalDots(survival) : [],
+    neighbors: survival ? survival.members : [],
     reasons: ranked,
     checklist: {
       authorityFlagged: authorityChecklistFlag(t),

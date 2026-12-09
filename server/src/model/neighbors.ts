@@ -4,6 +4,14 @@ export interface NeighborRow {
   z: number[];
   deadAt: Offset | null;
   takenAt: string;
+  mint?: string;
+  reserveUsd?: number | null;
+}
+
+export interface NeighborMember {
+  mint: string | null;
+  diedAfterSec: number | null;
+  reserveUsd: number | null;
 }
 
 export type MedianLife = Offset | ">24h";
@@ -12,6 +20,8 @@ export interface Survival {
   n: number;
   /** Per neighbour: the checkpoint at which it was dead, or null if alive at +24 h. */
   deadAt: Array<Offset | null>;
+  /** The neighbours themselves, nearest first. */
+  members: NeighborMember[];
   alive24: number;
   medianLife: MedianLife;
 }
@@ -29,7 +39,13 @@ export function neighborsSurvival(rows: NeighborRow[], z: number[], k = 100): Su
     .sort((a, b) => a.d - b.d || (a.r.takenAt < b.r.takenAt ? 1 : -1))
     .slice(0, k)
     .map((x) => x.r);
-  return survivalOf(picked.map((r) => r.deadAt));
+  const s = survivalOf(picked.map((r) => r.deadAt));
+  s.members = picked.map((r) => ({
+    mint: r.mint ?? null,
+    diedAfterSec: r.deadAt === null ? null : OFFSET_SECONDS[r.deadAt],
+    reserveUsd: r.reserveUsd ?? null,
+  }));
+  return s;
 }
 
 export function survivalOf(deadAt: Array<Offset | null>): Survival {
@@ -43,7 +59,7 @@ export function survivalOf(deadAt: Array<Offset | null>): Survival {
       break;
     }
   }
-  return { n, deadAt, alive24: deadAt.filter((d) => d === null).length, medianLife };
+  return { n, deadAt, members: [], alive24: deadAt.filter((d) => d === null).length, medianLife };
 }
 
 /** Seconds-to-death per neighbour for the app's dot field (null = alive after 24 h). */

@@ -35,6 +35,8 @@ export interface Verdict {
   sellBy: { medianLife: MedianLife; alive24: number; n: number } | null;
   /** Seconds from this age to each similar token's death, sorted; null = still trading 24 h later. */
   survivalDots: Array<number | null>;
+  /** The similar past tokens behind the dots, nearest first: when each died (null = still trading after 24 h) and its liquidity at the same age. */
+  neighbors: Array<{ mint: string | null; diedAfterSec: number | null; reserveUsd: number | null }>;
   reasons: Reason[];
   checklist: {
     authorityFlagged: boolean | null;
