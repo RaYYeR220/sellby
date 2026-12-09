@@ -10,6 +10,16 @@ import { SELLBY_IDENTITY } from '@/features/core/sellby-providers'
 const b64 = (bytes: Uint8Array) => getBase64Decoder().decode(bytes)
 const b58 = (bytes: Uint8Array) => getBase58Decoder().decode(bytes)
 
+/**
+ * Mobile Wallet Adapter returns sign-in results as base64 text, and @wallet-ui hands that text over as its UTF-8 bytes.
+ * Returns the base64 the server expects whether the bytes are that text or the raw value.
+ */
+export function walletBytesToBase64(bytes: Uint8Array): string {
+  const text = new TextDecoder().decode(bytes)
+  if (text.length % 4 === 0 && /^[A-Za-z0-9+/]+={0,2}$/.test(text)) return text
+  return b64(bytes)
+}
+
 /** How the user connected: the Seeker's own wallet through Seeker Connect, or any wallet through Mobile Wallet Adapter. */
 export type WalletPath = 'seeker' | 'mwa'
 
@@ -72,7 +82,7 @@ export function useSellbyWallet() {
         result = { publicKey: out.address, signedMessage: b64(out.signedMessage), signature: b64(out.signature) }
       } else {
         const out = await wallet.signIn(payload as unknown as SignInPayload)
-        result = { publicKey: String(out.account.address), signedMessage: b64(out.signedMessage), signature: b64(out.signature) }
+        result = { publicKey: String(out.account.address), signedMessage: walletBytesToBase64(out.signedMessage), signature: walletBytesToBase64(out.signature) }
       }
       const res = await api.siws(payload, result)
       setSession({ token: res.session, wallet: res.wallet })

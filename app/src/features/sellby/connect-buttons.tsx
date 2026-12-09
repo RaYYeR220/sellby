@@ -28,6 +28,7 @@ export function ConnectButtons({ onSignedIn }: { onSignedIn?: (s: SessionRespons
     try {
       onSignedIn?.(await wallet.signIn(path))
     } catch (e) {
+      console.warn('sign-in failed', path, e)
       setError(e instanceof ApiError ? (e.hint ?? e.code) : 'The wallet did not sign in. Nothing was shared.')
     } finally {
       setBusy(null)

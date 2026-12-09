@@ -24,7 +24,6 @@ export default function RootLayout() {
     Figtree_600SemiBold,
   })
 
-  console.log('[sellby] layout', loaded, fontError?.message ?? null)
   useEffect(() => {
     if (fontError) console.warn('font load failed', fontError.message)
     if (loaded || fontError) void SplashScreen.hideAsync()
