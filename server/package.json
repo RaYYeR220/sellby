@@ -16,7 +16,8 @@
     "import-public": "tsx src/cli/import-public.ts",
     "commit-model": "tsx src/cli/commit-model.ts",
     "export-snapshots": "tsx src/cli/export-snapshots.ts",
-    "verify": "tsx src/cli/verify.ts"
+    "verify": "tsx src/cli/verify.ts",
+    "backtest": "tsx src/cli/backtest.ts"
   },
   "dependencies": {
     "@hono/node-server": "^1.19.19",
