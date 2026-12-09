@@ -166,7 +166,7 @@ const app = createApp({
   watcher,
   rpc,
   serverWallet,
-  siwsDomain: process.env.SIWS_DOMAIN || "sellby.vercel.app",
+  siwsDomain: process.env.SIWS_DOMAIN || "getsellby.vercel.app",
   scorecard: currentScorecard,
   sgtMints: (w) => sgtMintsFor(cfg.rpcUrl, w),
 });

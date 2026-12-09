@@ -8,7 +8,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context'
 
 export const SELLBY_IDENTITY: AppIdentity = {
   name: 'Sellby',
-  uri: 'https://sellby.vercel.app',
+  uri: 'https://getsellby.vercel.app',
   icon: 'favicon.png',
 }
 
