@@ -38,6 +38,8 @@ export function lifeWords(l: MedianLife): string {
 export const T = {
   liquidityLow: (usd: number) => `Only ${fmtUsd(usd)} of liquidity backs this token.`,
   liquidity: (usd: number) => `${fmtUsd(usd)} of liquidity in its main pool.`,
+  liquidityUnbacked: (usd: number, traders: number) =>
+    `CoinGecko shows ${fmtUsd(usd)} in its pool, but only ${traders} wallet${traders === 1 ? "" : "s"} traded it in the last hour. A new pool's value can be set by whoever made it.`,
   traders: (n: number) => (n === 0 ? "Nobody traded it in the last hour." : `${n} different wallet${n === 1 ? "" : "s"} traded it in the last hour.`),
   sellersWin: (r: number) => `Sellers outnumber buyers ${fmtRatio(r)}:1 over the last hour.`,
   buyersWin: (r: number) => `Buyers outnumber sellers ${fmtRatio(r)}:1 over the last hour.`,

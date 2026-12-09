@@ -104,6 +104,17 @@ describe("buildVerdict", () => {
     expect(v.reasons.length).toBeLessThanOrEqual(6);
   });
 
+  it("does not take a huge pool on a young token with a handful of traders at face value", () => {
+    const fake = { ...poolAttrs, reserve_in_usd: "65800000", transactions: { ...poolAttrs.transactions, h1: { buys: 3, sells: 2, buyers: 2, sellers: 2, unique_traders: 4 } } } as PoolAttrs;
+    const v = buildVerdict(input({ poolAttrs: fake, ageSec: 51 * 60 }), ctx(0.5));
+    const liq = v.reasons.find((x) => x.id === "liquidity");
+    expect(liq?.sentence).toBe("CoinGecko shows $65.8M in its pool, but only 4 wallets traded it in the last hour. A new pool's value can be set by whoever made it.");
+    expect(liq?.tone).toBe("bad");
+    // an old pool with the same numbers keeps the plain sentence
+    const old = buildVerdict(input({ poolAttrs: fake, ageSec: 30 * 86400 }), ctx(0.5));
+    expect(old.reasons.find((x) => x.id === "liquidity")?.sentence ?? T.liquidity(65_800_000)).toBe(T.liquidity(65_800_000));
+  });
+
   it("estimates exit capacity for a constant-product pool", () => {
     expect(sellUsdAt5pct(100_000)).toBeCloseTo(1299.4, 0);
   });

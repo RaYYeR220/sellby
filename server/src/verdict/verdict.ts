@@ -33,6 +33,8 @@ export interface ModelContext {
 
 export const ATTRIBUTION = "Data by CoinGecko API";
 const ESTABLISHED_AGE_SEC = 7 * 86400;
+const UNBACKED_RESERVE_USD = 250_000;
+const UNBACKED_MAX_TRADERS = 25;
 
 /** USD of base token sellable before a constant-product pool's price falls 5 % (half the reserve is the quote side). */
 export function sellUsdAt5pct(reserveUsd: number): number {
@@ -50,16 +52,19 @@ function candidates(inp: VerdictInput, label: Label): Candidate[] {
   const out: Candidate[] = [];
   const poolR = inp.receipts.pool.id;
   const reserve = num(p.reserve_in_usd);
+  const h1 = p.transactions?.h1;
+  const uniqH1 = h1 ? (h1.unique_traders ?? h1.buyers + h1.sellers) : null;
   if (reserve !== null) {
+    // A young pool's USD value comes from its own price, which its creator can set: a big number with almost no traders is not depth.
+    const unbacked = inp.ageSec < ESTABLISHED_AGE_SEC && reserve >= UNBACKED_RESERVE_USD && uniqH1 !== null && uniqH1 < UNBACKED_MAX_TRADERS;
     out.push({
-      id: "liquidity", feature: "log_reserve", priority: 1, metric: "reserve_in_usd", value: reserve, receiptId: poolR,
-      sentence: reserve < 10_000 ? T.liquidityLow(reserve) : T.liquidity(reserve),
-      tone: reserve < 10_000 ? "bad" : reserve < 50_000 ? "warn" : "neutral",
+      id: "liquidity", feature: "log_reserve", priority: unbacked ? 0 : 1, metric: "reserve_in_usd", value: reserve, receiptId: poolR,
+      sentence: unbacked ? T.liquidityUnbacked(reserve, uniqH1) : reserve < 10_000 ? T.liquidityLow(reserve) : T.liquidity(reserve),
+      tone: unbacked || reserve < 10_000 ? "bad" : reserve < 50_000 ? "warn" : "neutral",
     });
   }
-  const h1 = p.transactions?.h1;
   if (h1) {
-    const uniq = h1.unique_traders ?? h1.buyers + h1.sellers;
+    const uniq = uniqH1 ?? 0;
     out.push({
       id: "traders", feature: "log_unique_traders_h1", priority: 3, metric: "transactions.h1.unique_traders", value: uniq, receiptId: poolR,
       sentence: T.traders(uniq), tone: uniq < 20 ? "bad" : uniq < 60 ? "warn" : uniq >= 200 ? "good" : "neutral",
