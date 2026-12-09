@@ -28,7 +28,21 @@ type SnackState = { text: string; link?: { label: string; go: () => void } }
 type SheetState = { title: string; body: string; note: string; mint: string | null }
 
 /** Buy $20 ⌄ — one button, the caret end opens the amount presets. */
-function BuyButton({ usd, primary, busy, open, onBuy, onToggle }: { usd: number; primary: boolean; busy: boolean; open: boolean; onBuy: () => void; onToggle: () => void }) {
+function BuyButton({
+  usd,
+  primary,
+  busy,
+  open,
+  onBuy,
+  onToggle,
+}: {
+  usd: number
+  primary: boolean
+  busy: boolean
+  open: boolean
+  onBuy: () => void
+  onToggle: () => void
+}) {
   const pressed = primary ? color.limePressed : color.cardPressed
   return (
     <View style={[styles.buy, primary ? { backgroundColor: color.lime, borderColor: 'transparent' } : null]}>
@@ -127,7 +141,10 @@ export default function VerdictScreen() {
     try {
       await wallet.pass(v.mint, v.priceUsd)
       setSigned(true)
-      setSnack({ text: `Signed · $${v.symbol} passed at ${fmtPrice(v.priceUsd)}`, link: { label: 'Ledger', go: () => router.navigate('/ledger') } })
+      setSnack({
+        text: `Signed · $${v.symbol} passed at ${fmtPrice(v.priceUsd)}`,
+        link: { label: 'Ledger', go: () => router.navigate('/ledger') },
+      })
     } catch (e) {
       setSnack({ text: e instanceof ApiError ? (e.hint ?? e.code) : 'The wallet did not sign. Nothing was recorded.' })
     } finally {
@@ -148,7 +165,9 @@ export default function VerdictScreen() {
         link: { label: 'Solscan', go: () => void Linking.openURL(`https://solscan.io/tx/${signature}`) },
       })
     } catch (e) {
-      setSnack({ text: e instanceof ApiError ? (e.hint ?? e.code) : 'The swap was not sent. Nothing left your wallet.' })
+      setSnack({
+        text: e instanceof ApiError ? (e.hint ?? e.code) : 'The swap was not sent. Nothing left your wallet.',
+      })
     } finally {
       setBusy(null)
     }
@@ -169,7 +188,17 @@ export default function VerdictScreen() {
 
   const top = (
     <View style={{ paddingTop: insets.top }}>
-      <TopBar title="Verdict" right={<IconButton icon="share-outline" label="Share this verdict" onPress={() => void onShare()} disabled={!v || busy === 'share'} />} />
+      <TopBar
+        title="Verdict"
+        right={
+          <IconButton
+            icon="share-outline"
+            label="Share this verdict"
+            onPress={() => void onShare()}
+            disabled={!v || busy === 'share'}
+          />
+        }
+      />
     </View>
   )
 
@@ -226,7 +255,10 @@ export default function VerdictScreen() {
                   onLongPressDot={(d: Dot) =>
                     setSheet({
                       title: `Past token ${d.seat + 1} of ${n}`,
-                      body: d.diedAfterSec === null ? 'Still trading 24 hours after this age.' : `Gone ${fmtDuration(d.diedAfterSec)} after this age.`,
+                      body:
+                        d.diedAfterSec === null
+                          ? 'Still trading 24 hours after this age.'
+                          : `Gone ${fmtDuration(d.diedAfterSec)} after this age.`,
                       note: `One of the ${n} past tokens most like $${v.symbol} at the same age. Its dot's size is how much money its pool held then.`,
                       mint: d.mint,
                     })
@@ -244,10 +276,16 @@ export default function VerdictScreen() {
                   ) : null}
                 </View>
               </View>
-              <Pressable style={styles.rline} onPress={() => setShowDef((s) => !s)} accessibilityRole="button" accessibilityState={{ expanded: showDef }} accessibilityLabel={`${readout}. What's gone?`}>
+              <Pressable
+                style={styles.rline}
+                onPress={() => setShowDef((s) => !s)}
+                accessibilityRole="button"
+                accessibilityState={{ expanded: showDef }}
+                accessibilityLabel={`${readout}. What's gone?`}
+              >
                 <Text style={type.readout}>{readout || ' '}</Text>
                 <View style={styles.linkishLine}>
-                  <Text style={styles.linkish}>what's gone?</Text>
+                  <Text style={styles.linkish}>what’s gone?</Text>
                 </View>
               </Pressable>
               {showDef ? <Text style={styles.gonedef}>{GONE_DEF}</Text> : null}
@@ -272,10 +310,21 @@ export default function VerdictScreen() {
         {v.checklist.authorityFlagged !== null ? <ChecklistCard v={v} /> : null}
         <ExitCard v={v} />
 
-        <Foot left={`Data by CoinGecko API${v.modelHash ? ` · model ${v.modelHash.slice(0, 8)}` : ''}`} right="Scorecard →" onRightPress={() => void Linking.openURL(SCORECARD_URL)} />
+        <Foot
+          left={`Data by CoinGecko API${v.modelHash ? ` · model ${v.modelHash.slice(0, 8)}` : ''}`}
+          right="Scorecard →"
+          onRightPress={() => void Linking.openURL(SCORECARD_URL)}
+        />
       </ScrollView>
 
-      {snack ? <Snack text={snack.text} link={snack.link} bottom={actionsHeight + (showPresets ? 60 : 0) + 8} onDone={hideSnack} /> : null}
+      {snack ? (
+        <Snack
+          text={snack.text}
+          link={snack.link}
+          bottom={actionsHeight + (showPresets ? 60 : 0) + 8}
+          onDone={hideSnack}
+        />
+      ) : null}
 
       {/* sticky actions, fading the content out above them */}
       <View style={[styles.actions, { paddingBottom: insets.bottom + 12 }]} pointerEvents="box-none">
@@ -297,12 +346,26 @@ export default function VerdictScreen() {
             onPress={() => void onPass()}
             style={{ flex: 1 }}
           />
-          <BuyButton usd={buyUsd} primary={!actionPass} busy={busy === 'buy'} open={showPresets} onBuy={() => void onBuy()} onToggle={() => setShowPresets((s) => !s)} />
+          <BuyButton
+            usd={buyUsd}
+            primary={!actionPass}
+            busy={busy === 'buy'}
+            open={showPresets}
+            onBuy={() => void onBuy()}
+            onToggle={() => setShowPresets((s) => !s)}
+          />
         </View>
       </View>
 
       {/* receipt sheet: long-press a dot */}
-      <Modal visible={sheet !== null} transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={() => setSheet(null)}>
+      <Modal
+        visible={sheet !== null}
+        transparent
+        animationType="fade"
+        statusBarTranslucent
+        navigationBarTranslucent
+        onRequestClose={() => setSheet(null)}
+      >
         <Pressable style={styles.scrim} onPress={() => setSheet(null)} accessibilityLabel="Close">
           {sheet ? (
             <Pressable style={[styles.sheet, { paddingBottom: insets.bottom + 28 }]} onPress={() => {}}>
@@ -395,7 +458,20 @@ const styles = StyleSheet.create({
   presetOn: { backgroundColor: color.ink, borderColor: color.ink },
   presetText: { fontFamily: font.uiSemi, fontSize: 15, color: color.ink, ...tnum },
   scrim: { flex: 1, backgroundColor: color.scrim, justifyContent: 'flex-end' },
-  sheet: { backgroundColor: color.card, borderTopLeftRadius: radius.sheet, borderTopRightRadius: radius.sheet, paddingTop: 12, paddingHorizontal: layout.page },
-  handle: { width: 36, height: 4, borderRadius: 2, backgroundColor: color.hair2, alignSelf: 'center', marginBottom: 20 },
+  sheet: {
+    backgroundColor: color.card,
+    borderTopLeftRadius: radius.sheet,
+    borderTopRightRadius: radius.sheet,
+    paddingTop: 12,
+    paddingHorizontal: layout.page,
+  },
+  handle: {
+    width: 36,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: color.hair2,
+    alignSelf: 'center',
+    marginBottom: 20,
+  },
   offscreen: { position: 'absolute', left: -2000, top: 0 },
 })

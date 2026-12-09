@@ -16,7 +16,17 @@ const ICONS: Record<string, [keyof typeof Ionicons.glyphMap, keyof typeof Ionico
 }
 
 /** M3 bottom navigation (H1 .bnav): a 64×32 indicator behind the icon, the pressed state washes the same pill. */
-function TabItem({ label, focused, icons, onPress }: { label: string; focused: boolean; icons: [keyof typeof Ionicons.glyphMap, keyof typeof Ionicons.glyphMap]; onPress: () => void }) {
+function TabItem({
+  label,
+  focused,
+  icons,
+  onPress,
+}: {
+  label: string
+  focused: boolean
+  icons: [keyof typeof Ionicons.glyphMap, keyof typeof Ionicons.glyphMap]
+  onPress: () => void
+}) {
   const [kbFocus, setKbFocus] = useState(false)
   return (
     <Pressable
@@ -30,10 +40,24 @@ function TabItem({ label, focused, icons, onPress }: { label: string; focused: b
     >
       {({ pressed }) => (
         <>
-          <View style={[styles.pill, focused && styles.pillOn, pressed && !focused && styles.pillPressed, kbFocus && styles.pillFocus]}>
+          <View
+            style={[
+              styles.pill,
+              focused && styles.pillOn,
+              pressed && !focused && styles.pillPressed,
+              kbFocus && styles.pillFocus,
+            ]}
+          >
             <Ionicons name={focused ? icons[0] : icons[1]} size={20} color={focused ? color.ink : color.muted} />
           </View>
-          <Text style={[styles.label, { color: focused ? color.ink : color.muted, fontFamily: focused ? font.uiSemi : font.ui }]}>{label}</Text>
+          <Text
+            style={[
+              styles.label,
+              { color: focused ? color.ink : color.muted, fontFamily: focused ? font.uiSemi : font.ui },
+            ]}
+          >
+            {label}
+          </Text>
         </>
       )}
     </Pressable>
@@ -54,7 +78,8 @@ function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProp
             focused={focused}
             icons={ICONS[route.name] ?? ['ellipse', 'ellipse-outline']}
             onPress={() => {
-              const e = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true }) as { defaultPrevented?: boolean } | undefined
+              const e = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true }) as
+                { defaultPrevented?: boolean } | undefined
               if (!focused && !e?.defaultPrevented) navigateToTab(route.key)
             }}
           />
@@ -66,7 +91,10 @@ function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProp
 
 export default function TabsLayout() {
   return (
-    <Tabs screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: color.ground } }} tabBar={(p) => <TabBar {...p} />}>
+    <Tabs
+      screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: color.ground } }}
+      tabBar={(p) => <TabBar {...p} />}
+    >
       <Tabs.Screen name="index" options={{ title: 'Check' }} />
       <Tabs.Screen name="holdings" options={{ title: 'Holdings' }} />
       <Tabs.Screen name="ledger" options={{ title: 'Ledger' }} />
@@ -76,7 +104,12 @@ export default function TabsLayout() {
 }
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: 'row', backgroundColor: color.ground, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.hair2 },
+  bar: {
+    flexDirection: 'row',
+    backgroundColor: color.ground,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: color.hair2,
+  },
   item: { flex: 1, height: 80, alignItems: 'center', justifyContent: 'center', gap: 4 },
   pill: { width: 64, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   pillOn: { backgroundColor: color.selected },

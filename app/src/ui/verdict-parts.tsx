@@ -104,13 +104,20 @@ export function ChecklistCard({ v }: { v: Verdict }) {
   const passes = items.filter((i) => i.pass === true)
   const unknown = items.filter((i) => i.pass === null)
   const title = flags.length ? 'A rug checklist flags this too' : 'A rug checklist would pass this'
-  const count = flags.length ? `${flags.length} ${flags.length === 1 ? 'flag' : 'flags'}` : `${passes.length} of ${passes.length}`
+  const count = flags.length
+    ? `${flags.length} ${flags.length === 1 ? 'flag' : 'flags'}`
+    : `${passes.length} of ${passes.length}`
   const sub = flags.length
     ? `It flags it because ${flags.map((f) => FLAG_NAMES[f.name]).join(' and ')}.`
     : `${passes.length} of ${items.length} checks pass.`
   return (
     <Card style={{ padding: 0, overflow: 'hidden' }}>
-      <Tap style={styles.checksHead} onPress={() => setOpen((o) => !o)} accessibilityRole="button" accessibilityState={{ expanded: open }}>
+      <Tap
+        style={styles.checksHead}
+        onPress={() => setOpen((o) => !o)}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+      >
         <View style={{ flex: 1 }}>
           <Text style={type.cardTitle}>{title}</Text>
           <Text style={[type.cardSub, { marginTop: 3 }]}>
@@ -133,7 +140,9 @@ export function ChecklistCard({ v }: { v: Verdict }) {
               </Text>
             </View>
           ))}
-          <Text style={[type.small, { marginTop: 8 }]}>These are the checks most rug scanners run. CoinGecko's top-10 share counts the pool's own account.</Text>
+          <Text style={[type.small, { marginTop: 8 }]}>
+            These are the checks most rug scanners run. CoinGecko’s top-10 share counts the pool’s own account.
+          </Text>
         </View>
       ) : null}
     </Card>
@@ -149,7 +158,9 @@ export function ExitCard({ v }: { v: Verdict }) {
         You could sell {usd < 1 ? 'less than ' : 'about '}
         <Text style={{ fontFamily: font.uiSemi }}>{usd < 1 ? '$1' : fmtUsdShort(usd)}</Text> before the price drops 5%.
       </Text>
-      <Text style={[type.small, { marginTop: 5 }]}>From {fmtUsd(v.reserveUsd)} in the pool · constant-product estimate · CoinGecko API</Text>
+      <Text style={[type.small, { marginTop: 5 }]}>
+        From {fmtUsd(v.reserveUsd)} in the pool · constant-product estimate · CoinGecko API
+      </Text>
     </Card>
   )
 }
@@ -160,11 +171,32 @@ const styles = StyleSheet.create({
   mark: { backgroundColor: color.lime, fontFamily: font.uiSemi },
   ins: { paddingTop: 16, paddingHorizontal: layout.card, paddingBottom: 17 },
   rt: { marginTop: 6, fontFamily: font.uiRegular, fontSize: 15, lineHeight: 21, color: color.ink, ...tnum },
-  checksHead: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 17, paddingHorizontal: layout.card },
+  checksHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 17,
+    paddingHorizontal: layout.card,
+  },
   ckCount: { fontFamily: font.uiSemi, fontSize: 13, color: color.muted, ...tnum },
-  tg: { width: 28, height: 28, borderRadius: 10, borderWidth: StyleSheet.hairlineWidth, borderColor: color.hair2, alignItems: 'center', justifyContent: 'center' },
+  tg: {
+    width: 28,
+    height: 28,
+    borderRadius: 10,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: color.hair2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   ckList: { paddingHorizontal: layout.card, paddingBottom: 16 },
-  ckItem: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 40, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.hair },
+  ckItem: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    minHeight: 40,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: color.hair,
+  },
   ckName: { fontFamily: font.uiRegular, fontSize: 14, lineHeight: 20, color: color.ink },
   ckFlag: { fontFamily: font.uiSemi, color: color.ink },
   exit: { paddingTop: 17, paddingHorizontal: layout.card, paddingBottom: 18 },

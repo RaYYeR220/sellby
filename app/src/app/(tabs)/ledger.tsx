@@ -14,7 +14,12 @@ import { SignInCard } from '@/ui/sign-in-card'
 import { TokenMark } from '@/ui/token-mark'
 import { color, font, rowLabelText, SCORECARD_URL, tnum, type } from '@/ui/theme'
 
-const OUTCOME: Record<string, string> = { avoided: 'Avoided', missed: 'Missed', flat: 'About flat', unknown: 'No price yet' }
+const OUTCOME: Record<string, string> = {
+  avoided: 'Avoided',
+  missed: 'Missed',
+  flat: 'About flat',
+  unknown: 'No price yet',
+}
 
 export default function LedgerScreen() {
   const [signedIn, setSignedIn] = useState(Boolean(getSession()))
@@ -32,7 +37,8 @@ export default function LedgerScreen() {
   )
 
   const d = q.data
-  if (d) storage.set('ledgerTotals', JSON.stringify({ avoided: d.avoidedUsd, missed: d.missedUsd, n: d.entries.length }))
+  if (d)
+    storage.set('ledgerTotals', JSON.stringify({ avoided: d.avoidedUsd, missed: d.missedUsd, n: d.entries.length }))
   const local = recentChecks()
 
   async function share() {
@@ -49,12 +55,18 @@ export default function LedgerScreen() {
   return (
     <TabScreen title="Ledger" sub="What passing saved you, and what it cost you. Both count.">
       {!signedIn ? (
-        <SignInCard text="Every time you tap Pass, your wallet signs the price you walked away from. Sign in to start your ledger." onSignedIn={() => setSignedIn(true)} />
+        <SignInCard
+          text="Every time you tap Pass, your wallet signs the price you walked away from. Sign in to start your ledger."
+          onSignedIn={() => setSignedIn(true)}
+        />
       ) : null}
 
       {signedIn && q.isLoading ? <LoadingNote text="Reading your passes…" /> : null}
       {signedIn && q.isError ? (
-        <ErrorNote message={q.error instanceof ApiError ? (q.error.hint ?? q.error.code) : 'Could not load the ledger.'} onRetry={() => void q.refetch()} />
+        <ErrorNote
+          message={q.error instanceof ApiError ? (q.error.hint ?? q.error.code) : 'Could not load the ledger.'}
+          onRetry={() => void q.refetch()}
+        />
       ) : null}
 
       {signedIn && d ? (
@@ -76,7 +88,9 @@ export default function LedgerScreen() {
                 <Text style={styles.totalSub}>Passed, then the price rose</Text>
               </Card>
             </View>
-            <Text style={[type.small, styles.cap]}>As if you had put ${d.stakeUsd} into each token you passed. Prices by CoinGecko API.</Text>
+            <Text style={[type.small, styles.cap]}>
+              As if you had put ${d.stakeUsd} into each token you passed. Prices by CoinGecko API.
+            </Text>
           </View>
 
           {d.entries.length ? (
@@ -85,7 +99,8 @@ export default function LedgerScreen() {
               <ListCard>
                 {d.entries.map((e, i) => {
                   const lc = local.find((r) => r.mint === e.mint)
-                  const amount = e.changePct === null || e.outcome === 'flat' ? null : (d.stakeUsd * Math.abs(e.changePct)) / 100
+                  const amount =
+                    e.changePct === null || e.outcome === 'flat' ? null : (d.stakeUsd * Math.abs(e.changePct)) / 100
                   const symbol = e.symbol ?? lc?.symbol ?? `${e.mint.slice(0, 4)}…`
                   return (
                     <ListRow
@@ -112,17 +127,29 @@ export default function LedgerScreen() {
                   )
                 })}
               </ListCard>
-              <Button label="Share my ledger" kind="secondary" icon="share-outline" onPress={() => void share()} style={{ marginTop: 4 }} />
+              <Button
+                label="Share my ledger"
+                kind="secondary"
+                icon="share-outline"
+                onPress={() => void share()}
+                style={{ marginTop: 4 }}
+              />
               {shareNote ? <Note>{shareNote}</Note> : null}
             </>
           ) : (
-            <Note action={{ label: 'Check a token', onPress: () => router.navigate('/') }}>No passes yet. Check a token, and when you walk away from it, tap Pass.</Note>
+            <Note action={{ label: 'Check a token', onPress: () => router.navigate('/') }}>
+              No passes yet. Check a token, and when you walk away from it, tap Pass.
+            </Note>
           )}
         </>
       ) : null}
 
       <View style={{ marginTop: 2 }}>
-        <Foot left="Every pass is signed by your wallet" right="Scorecard →" onRightPress={() => void Linking.openURL(SCORECARD_URL)} />
+        <Foot
+          left="Every pass is signed by your wallet"
+          right="Scorecard →"
+          onRightPress={() => void Linking.openURL(SCORECARD_URL)}
+        />
       </View>
     </TabScreen>
   )
@@ -133,7 +160,15 @@ const styles = StyleSheet.create({
   totals: { flexDirection: 'row', gap: 10 },
   total: { flex: 1, paddingTop: 16, paddingBottom: 18 },
   totalCap: { fontFamily: font.uiSemi, fontSize: 13, lineHeight: 16, color: color.muted },
-  totalNum: { marginTop: 12, fontFamily: font.uiSemi, fontSize: 40, lineHeight: 44, letterSpacing: -1.6, color: color.ink, ...tnum },
+  totalNum: {
+    marginTop: 12,
+    fontFamily: font.uiSemi,
+    fontSize: 40,
+    lineHeight: 44,
+    letterSpacing: -1.6,
+    color: color.ink,
+    ...tnum,
+  },
   totalSub: { marginTop: 8, fontFamily: font.ui, fontSize: 12.5, lineHeight: 17, color: color.muted },
   cap: { marginHorizontal: 4 },
   rowText: { flex: 1, gap: 4, minWidth: 0 },

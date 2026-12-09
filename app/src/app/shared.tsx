@@ -48,7 +48,12 @@ export default function SharedScreen() {
               Nothing to check
             </Text>
             <Text style={type.lede}>{hint}</Text>
-            <Button label="Paste it instead" kind="secondary" onPress={() => router.replace('/')} style={{ marginTop: 10 }} />
+            <Button
+              label="Paste it instead"
+              kind="secondary"
+              onPress={() => router.replace('/')}
+              style={{ marginTop: 10 }}
+            />
           </>
         ) : (
           <Card style={styles.reading}>

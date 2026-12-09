@@ -38,10 +38,14 @@ export default function ChooseScreen() {
           </View>
         }
         renderItem={({ item, index }) => (
-          <View style={[styles.item, index === 0 && styles.itemFirst, index === candidates.length - 1 && styles.itemLast]}>
+          <View
+            style={[styles.item, index === 0 && styles.itemFirst, index === candidates.length - 1 && styles.itemLast]}
+          >
             <ListRow
               first={index === 0}
-              onPress={() => router.replace({ pathname: '/verdict/[mint]', params: { mint: item.mint, pool: item.pool } })}
+              onPress={() =>
+                router.replace({ pathname: '/verdict/[mint]', params: { mint: item.mint, pool: item.pool } })
+              }
               accessibilityLabel={`Number ${item.rank}, ${item.name || item.symbol}, ${fmtUsd(item.reserveUsd)} in its pool${item.isLikelyClone ? ', likely a copy' : ''}`}
             >
               <Text style={styles.rank}>{item.rank}</Text>
@@ -76,9 +80,23 @@ const styles = StyleSheet.create({
   body: { paddingHorizontal: layout.page, paddingTop: 2 },
   head: { gap: 10, marginBottom: 22, marginTop: 8 },
   // the list is one card, drawn row by row so FlatList can still virtualise it
-  item: { backgroundColor: color.card, borderLeftWidth: StyleSheet.hairlineWidth, borderRightWidth: StyleSheet.hairlineWidth, borderColor: color.hair, overflow: 'hidden' },
-  itemFirst: { borderTopWidth: StyleSheet.hairlineWidth, borderTopLeftRadius: radius.card, borderTopRightRadius: radius.card },
-  itemLast: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomLeftRadius: radius.card, borderBottomRightRadius: radius.card },
+  item: {
+    backgroundColor: color.card,
+    borderLeftWidth: StyleSheet.hairlineWidth,
+    borderRightWidth: StyleSheet.hairlineWidth,
+    borderColor: color.hair,
+    overflow: 'hidden',
+  },
+  itemFirst: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopLeftRadius: radius.card,
+    borderTopRightRadius: radius.card,
+  },
+  itemLast: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomLeftRadius: radius.card,
+    borderBottomRightRadius: radius.card,
+  },
   rank: { width: 24, fontFamily: font.uiSemi, fontSize: 14, color: color.muted, textAlign: 'center', ...tnum },
   amount: { fontFamily: font.uiSemi, fontSize: 16, lineHeight: 20, letterSpacing: -0.24, color: color.ink, ...tnum },
 })

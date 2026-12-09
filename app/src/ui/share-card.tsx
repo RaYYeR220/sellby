@@ -53,7 +53,9 @@ export function ShareCard({ verdict: v }: { verdict: Verdict }) {
                 ) : null}
               </View>
             </View>
-            <Text style={[styles.meta, { marginTop: 12 }]}>{readout(cohort(v.neighbors, v.mint), HORIZON_SEC, '+24 hours')}</Text>
+            <Text style={[styles.meta, { marginTop: 12 }]}>
+              {readout(cohort(v.neighbors, v.mint), HORIZON_SEC, '+24 hours')}
+            </Text>
           </>
         ) : (
           <Text style={[styles.label, { marginTop: 14 }]}>{LABEL_TEXT[v.label]}</Text>
@@ -106,6 +108,13 @@ const styles = StyleSheet.create({
     ...tnum,
   },
   mark: { backgroundColor: color.lime, fontFamily: font.uiSemi },
-  foot: { position: 'absolute', left: 23, right: 23, bottom: 20, flexDirection: 'row', justifyContent: 'space-between' },
+  foot: {
+    position: 'absolute',
+    left: 23,
+    right: 23,
+    bottom: 20,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
   footText: { fontFamily: font.ui, fontSize: 8, color: color.muted },
 })

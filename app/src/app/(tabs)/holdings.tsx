@@ -15,7 +15,17 @@ import { TokenMark } from '@/ui/token-mark'
 import { color, layout, rowLabelText, type } from '@/ui/theme'
 
 /** H1 holdings row: mark · symbol and value · plain-text label · watch switch; an exit check sits under it, no box. */
-function HoldingRow({ h, first, watched, onToggle }: { h: Holding; first: boolean; watched: boolean; onToggle: (on: boolean) => void }) {
+function HoldingRow({
+  h,
+  first,
+  watched,
+  onToggle,
+}: {
+  h: Holding
+  first: boolean
+  watched: boolean
+  onToggle: (on: boolean) => void
+}) {
   const neighbors = useMemo(() => recentChecks().find((r) => r.mint === h.mint)?.neighbors ?? [], [h.mint])
   const meta = h.valueUsd != null ? `${fmtUsd(h.valueUsd)} held` : fmtPrice(h.priceUsd)
   const label = rowLabelText(h.label)
@@ -45,7 +55,11 @@ function HoldingRow({ h, first, watched, onToggle }: { h: Holding; first: boolea
           <Text style={[type.meta, { flex: 1 }]} numberOfLines={1}>
             Exit check sent {fmtWhen(h.lastAlarm.at)}
           </Text>
-          <Button label="Exit now" size="small" onPress={() => router.push({ pathname: '/exit/[mint]', params: { mint: h.mint } })} />
+          <Button
+            label="Exit now"
+            size="small"
+            onPress={() => router.push({ pathname: '/exit/[mint]', params: { mint: h.mint } })}
+          />
         </View>
       ) : null}
     </View>
@@ -79,11 +93,13 @@ export default function HoldingsScreen() {
       if (on) {
         await api.watch(mint)
         const r = await registerForAlarms()
-        if (r === 'denied') setNote('Notifications are off for Sellby in Android settings, so alarms will only show here.')
+        if (r === 'denied')
+          setNote('Notifications are off for Sellby in Android settings, so alarms will only show here.')
       } else await api.unwatch(mint)
       await qc.invalidateQueries({ queryKey: ['holdings'] })
     } catch (e) {
-      if (e instanceof ApiError && e.code === 'pro_required') setNote('Free accounts watch 3 tokens. Unlock Pro on the You tab to watch more.')
+      if (e instanceof ApiError && e.code === 'pro_required')
+        setNote('Free accounts watch 3 tokens. Unlock Pro on the You tab to watch more.')
       else setNote(e instanceof ApiError ? (e.hint ?? e.code) : 'Could not change the alarm. Try again.')
     } finally {
       setPending(({ [mint]: _, ...rest }) => rest)
@@ -98,20 +114,37 @@ export default function HoldingsScreen() {
   const list = (rows: Holding[]) => (
     <ListCard>
       {rows.map((h, i) => (
-        <HoldingRow key={h.mint} h={h} first={i === 0} watched={isWatched(h)} onToggle={(on) => void toggle(h.mint, on)} />
+        <HoldingRow
+          key={h.mint}
+          h={h}
+          first={i === 0}
+          watched={isWatched(h)}
+          onToggle={(on) => void toggle(h.mint, on)}
+        />
       ))}
     </ListCard>
   )
 
   return (
-    <TabScreen title="Holdings" sub="Sellby watches the pool of everything you hold and sends an exit check the moment one starts draining.">
-      {!signedIn ? <SignInCard text="Sign in to see what this wallet holds and switch on exit alarms." onSignedIn={(s) => void onSignedIn(s)} /> : null}
+    <TabScreen
+      title="Holdings"
+      sub="Sellby watches the pool of everything you hold and sends an exit check the moment one starts draining."
+    >
+      {!signedIn ? (
+        <SignInCard
+          text="Sign in to see what this wallet holds and switch on exit alarms."
+          onSignedIn={(s) => void onSignedIn(s)}
+        />
+      ) : null}
 
       {note ? <Note>{note}</Note> : null}
 
       {signedIn && q.isLoading ? <LoadingNote text="Reading your wallet…" /> : null}
       {signedIn && q.isError ? (
-        <ErrorNote message={q.error instanceof ApiError ? (q.error.hint ?? q.error.code) : 'Could not read your wallet.'} onRetry={() => void q.refetch()} />
+        <ErrorNote
+          message={q.error instanceof ApiError ? (q.error.hint ?? q.error.code) : 'Could not read your wallet.'}
+          onRetry={() => void q.refetch()}
+        />
       ) : null}
 
       {signedIn && q.isSuccess ? (
@@ -125,7 +158,9 @@ export default function HoldingsScreen() {
           {others.length ? (
             <>
               <SectionTitle>{watching.length ? 'Not watched' : 'Your tokens'}</SectionTitle>
-              <Text style={[type.small, styles.caption]}>Switch one on to get an exit check when its pool starts draining. Free accounts watch 3.</Text>
+              <Text style={[type.small, styles.caption]}>
+                Switch one on to get an exit check when its pool starts draining. Free accounts watch 3.
+              </Text>
               {list(others)}
             </>
           ) : null}
@@ -141,7 +176,14 @@ export default function HoldingsScreen() {
 
 const styles = StyleSheet.create({
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.hair2 },
-  row: { minHeight: layout.row, flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: layout.card, paddingVertical: 12 },
+  row: {
+    minHeight: layout.row,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    paddingHorizontal: layout.card,
+    paddingVertical: 12,
+  },
   text: { flex: 1, gap: 4, minWidth: 0 },
   alarm: {
     flexDirection: 'row',

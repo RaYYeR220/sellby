@@ -32,7 +32,7 @@ export default function ScanScreen() {
         <TopBar title="Scan QR code" />
         <View style={styles.body}>
           <Text style={type.page} accessibilityRole="header">
-            Scan a token's code
+            Scan a token’s code
           </Text>
           <Text style={type.lede}>
             {blocked
@@ -73,7 +73,7 @@ export default function ScanScreen() {
       />
       <View style={styles.frame} pointerEvents="none" />
       <View style={[styles.bottom, { paddingBottom: insets.bottom + 12 }]}>
-        {hint ? <Note>{hint}</Note> : <Text style={styles.prompt}>Point at a token's QR code</Text>}
+        {hint ? <Note>{hint}</Note> : <Text style={styles.prompt}>Point at a token’s QR code</Text>}
         <Button label="Close" kind="secondary" onPress={goBack} />
       </View>
     </View>

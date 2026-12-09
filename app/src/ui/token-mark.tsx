@@ -23,10 +23,14 @@ export function TokenMark({
   imageUrl?: string | null
   size?: number
 }) {
-  if (neighbors && neighbors.length) return <MicroHundred neighbors={neighbors} seed={seed} colors={objectColors} size={size} />
+  if (neighbors && neighbors.length)
+    return <MicroHundred neighbors={neighbors} seed={seed} colors={objectColors} size={size} />
   const letter = (symbol ?? '').replace(/^\$/, '').charAt(0).toUpperCase() || '?'
   return (
-    <View style={[styles.av, { width: size, height: size, borderRadius: size / 2 }]} importantForAccessibility="no-hide-descendants">
+    <View
+      style={[styles.av, { width: size, height: size, borderRadius: size / 2 }]}
+      importantForAccessibility="no-hide-descendants"
+    >
       <Text style={styles.letter}>{letter}</Text>
       {imageUrl ? <Image source={{ uri: imageUrl }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
     </View>

@@ -47,7 +47,12 @@ function CommitRow({ c }: { c: Commitment }) {
     </>
   )
   return c.explorer ? (
-    <Tap style={styles.commit} onPress={() => void Linking.openURL(c.explorer!)} accessibilityRole="link" accessibilityLabel={`${COMMIT_KIND[c.kind] ?? c.kind}, ${fmtDay(c.at)}, open on Solscan`}>
+    <Tap
+      style={styles.commit}
+      onPress={() => void Linking.openURL(c.explorer!)}
+      accessibilityRole="link"
+      accessibilityLabel={`${COMMIT_KIND[c.kind] ?? c.kind}, ${fmtDay(c.at)}, open on Solscan`}
+    >
       {body}
     </Tap>
   ) : (
@@ -100,7 +105,10 @@ export default function MeScreen() {
           />
         </Card>
       ) : (
-        <SignInCard text="Sign in to keep a ledger of your passes and get exit alarms. Checking tokens works without it." onSignedIn={() => setS(getSession())} />
+        <SignInCard
+          text="Sign in to keep a ledger of your passes and get exit alarms. Checking tokens works without it."
+          onSignedIn={() => setS(getSession())}
+        />
       )}
 
       {session ? (
@@ -111,12 +119,18 @@ export default function MeScreen() {
               <View style={{ gap: 4 }}>
                 <Text style={type.cardTitle}>Pro is on</Text>
                 <Text style={type.cardSub}>
-                  {pro.via === 'sgt' ? 'This wallet holds a Seeker Genesis Token.' : `Until ${fmtDay(pro.until!)}, paid in SKR.`} You can watch everything you hold.
+                  {pro.via === 'sgt'
+                    ? 'This wallet holds a Seeker Genesis Token.'
+                    : `Until ${fmtDay(pro.until!)}, paid in SKR.`}{' '}
+                  You can watch everything you hold.
                 </Text>
               </View>
             ) : (
               <>
-                <Text style={type.body}>Free accounts watch 3 tokens. Pro watches everything you hold. Seeker Genesis Token holders get it free; anyone can unlock 30 days for 500 SKR.</Text>
+                <Text style={type.body}>
+                  Free accounts watch 3 tokens. Pro watches everything you hold. Seeker Genesis Token holders get it
+                  free; anyone can unlock 30 days for 500 SKR.
+                </Text>
                 <Button
                   label="Unlock with 500 SKR"
                   busy={busy === 'pro'}
@@ -128,14 +142,18 @@ export default function MeScreen() {
                     })
                   }
                 />
-                <Text style={type.small}>Checked on Solana before it switches on. A Genesis Token only exists on a Seeker phone.</Text>
+                <Text style={type.small}>
+                  Checked on Solana before it switches on. A Genesis Token only exists on a Seeker phone.
+                </Text>
               </>
             )}
           </Card>
 
           <SectionTitle>Exit alarms</SectionTitle>
           <Card style={{ gap: 14 }}>
-            <Text style={type.body}>Sellby sends an exit check the moment a token you watch starts draining. Pick which ones on Holdings.</Text>
+            <Text style={type.body}>
+              Sellby sends an exit check the moment a token you watch starts draining. Pick which ones on Holdings.
+            </Text>
             <Button
               label="Turn on notifications"
               kind="secondary"
@@ -143,7 +161,11 @@ export default function MeScreen() {
               onPress={() =>
                 void run('push', async () => {
                   const r = await registerForAlarms()
-                  setNote(r === 'denied' ? 'Notifications are off for Sellby in Android settings. Turn them on there to get exit checks.' : 'Notifications are on for the tokens you watch.')
+                  setNote(
+                    r === 'denied'
+                      ? 'Notifications are off for Sellby in Android settings. Turn them on there to get exit checks.'
+                      : 'Notifications are on for the tokens you watch.',
+                  )
                 })
               }
             />
@@ -154,7 +176,8 @@ export default function MeScreen() {
       <SectionTitle>How honest is it?</SectionTitle>
       <Card style={{ gap: 14 }}>
         <Text style={type.body}>
-          Sellby's model was frozen and its fingerprint written to Solana before the test window opened. Every hour, a fingerprint of every call it made goes on chain too, a day before anyone knows how those tokens end up.
+          Sellby’s model was frozen and its fingerprint written to Solana before the test window opened. Every hour, a
+          fingerprint of every call it made goes on chain too, a day before anyone knows how those tokens end up.
         </Text>
         {recentCommits.length ? (
           <View>
@@ -163,7 +186,12 @@ export default function MeScreen() {
             ))}
           </View>
         ) : null}
-        <Button label="Open the scorecard" kind="secondary" trailingIcon="open-outline" onPress={() => void Linking.openURL(SCORECARD_URL)} />
+        <Button
+          label="Open the scorecard"
+          kind="secondary"
+          trailingIcon="open-outline"
+          onPress={() => void Linking.openURL(SCORECARD_URL)}
+        />
       </Card>
 
       <View style={{ marginTop: 2 }}>

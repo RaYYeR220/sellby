@@ -22,7 +22,17 @@ export function ScreenHeader({ title, sub, right }: { title: string; sub?: strin
 }
 
 /** The scrolling body every tab shares: 24 dp margins, 12 dp between blocks, room under the last one. */
-export function TabScreen({ title, sub, right, children }: { title: string; sub?: string; right?: ReactNode; children: ReactNode }) {
+export function TabScreen({
+  title,
+  sub,
+  right,
+  children,
+}: {
+  title: string
+  sub?: string
+  right?: ReactNode
+  children: ReactNode
+}) {
   const insets = useSafeAreaInsets()
   return (
     <ScrollView

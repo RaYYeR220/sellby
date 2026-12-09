@@ -56,7 +56,10 @@ export default function CheckScreen() {
   }
 
   return (
-    <TabScreen title="Check a token" sub="Paste an address or a link. Or share a token to Sellby straight from X or Telegram.">
+    <TabScreen
+      title="Check a token"
+      sub="Paste an address or a link. Or share a token to Sellby straight from X or Telegram."
+    >
       <View style={styles.field}>
         <TextInput
           value={text}
@@ -84,7 +87,11 @@ export default function CheckScreen() {
           disabled={busy === 'input'}
           onPress={() => (text ? void check(text, 'input') : void paste())}
         >
-          {busy === 'input' ? <ActivityIndicator color={color.ink} size="small" /> : <Text style={styles.fieldBtnText}>{text ? 'Check' : 'Paste'}</Text>}
+          {busy === 'input' ? (
+            <ActivityIndicator color={color.ink} size="small" />
+          ) : (
+            <Text style={styles.fieldBtnText}>{text ? 'Check' : 'Paste'}</Text>
+          )}
         </Tap>
       </View>
 
@@ -93,7 +100,12 @@ export default function CheckScreen() {
       <Button label="Scan QR code" kind="secondary" icon="qr-code-outline" onPress={() => router.push('/scan')} />
 
       {clip && clip !== text ? (
-        <Tap style={styles.clip} onPress={() => void check(clip, 'clip')} accessibilityRole="button" accessibilityLabel={`Check what's on your clipboard: ${shorten(clip)}`}>
+        <Tap
+          style={styles.clip}
+          onPress={() => void check(clip, 'clip')}
+          accessibilityRole="button"
+          accessibilityLabel={`Check what's on your clipboard: ${shorten(clip)}`}
+        >
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={type.small}>On your clipboard</Text>
             <Text style={styles.clipValue} numberOfLines={1}>
@@ -101,7 +113,11 @@ export default function CheckScreen() {
             </Text>
           </View>
           <View style={styles.clipGo}>
-            {busy === 'clip' ? <ActivityIndicator color={color.card} size="small" /> : <Text style={styles.clipGoText}>Check</Text>}
+            {busy === 'clip' ? (
+              <ActivityIndicator color={color.card} size="small" />
+            ) : (
+              <Text style={styles.clipGoText}>Check</Text>
+            )}
           </View>
         </Tap>
       ) : null}
@@ -178,7 +194,15 @@ const styles = StyleSheet.create({
     borderColor: color.hair2,
   },
   clipValue: { fontFamily: font.uiSemi, fontSize: 15, lineHeight: 20, color: color.ink },
-  clipGo: { height: 40, minWidth: 72, paddingHorizontal: 14, borderRadius: radius.small, backgroundColor: color.ink, alignItems: 'center', justifyContent: 'center' },
+  clipGo: {
+    height: 40,
+    minWidth: 72,
+    paddingHorizontal: 14,
+    borderRadius: radius.small,
+    backgroundColor: color.ink,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   clipGoText: { fontFamily: font.uiSemi, fontSize: 14, color: color.card },
   rowText: { flex: 1, gap: 4, minWidth: 0 },
 })

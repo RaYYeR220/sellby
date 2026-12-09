@@ -63,7 +63,13 @@ export default function ExitScreen() {
           <LoadingNote text="Reading CoinGecko…" />
         ) : (
           <ErrorNote
-            message={q.data?.status === 'not_indexed' ? q.data.hint : q.error instanceof ApiError ? (q.error.hint ?? q.error.code) : 'No fresh data for this token.'}
+            message={
+              q.data?.status === 'not_indexed'
+                ? q.data.hint
+                : q.error instanceof ApiError
+                  ? (q.error.hint ?? q.error.code)
+                  : 'No fresh data for this token.'
+            }
             onRetry={() => void q.refetch()}
           />
         )}

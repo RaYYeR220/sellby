@@ -116,9 +116,25 @@ export function Button({
 }
 
 /** 48 dp square icon button (H1 .ib): back, share, close. */
-export function IconButton({ icon, label, onPress, disabled }: { icon: IconName; label: string; onPress: () => void; disabled?: boolean }) {
+export function IconButton({
+  icon,
+  label,
+  onPress,
+  disabled,
+}: {
+  icon: IconName
+  label: string
+  onPress: () => void
+  disabled?: boolean
+}) {
   return (
-    <Tap accessibilityRole="button" accessibilityLabel={label} onPress={onPress} disabled={disabled} style={styles.iconBtn}>
+    <Tap
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      disabled={disabled}
+      style={styles.iconBtn}
+    >
       <Ionicons name={icon} size={22} color={disabled ? color.muted : color.ink} />
     </Tap>
   )
@@ -175,10 +191,6 @@ export function ListRow({
   )
 }
 
-export function Hairline() {
-  return <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: color.hair2 }} />
-}
-
 /** A plain message in a card: hints, errors, empty states. One optional action under it. */
 export function Note({
   children,
@@ -212,7 +224,15 @@ export function ErrorNote({ message, onRetry }: { message: string; onRetry?: () 
 }
 
 /** The small muted line under a block: attribution on the left, a note or a link on the right (H1 .minor). */
-export function Foot({ left = ATTRIBUTION, right, onRightPress }: { left?: string; right?: string; onRightPress?: () => void }) {
+export function Foot({
+  left = ATTRIBUTION,
+  right,
+  onRightPress,
+}: {
+  left?: string
+  right?: string
+  onRightPress?: () => void
+}) {
   return (
     <View style={styles.foot}>
       <Text style={type.small}>{left}</Text>
@@ -229,12 +249,18 @@ export function Foot({ left = ATTRIBUTION, right, onRightPress }: { left?: strin
   )
 }
 
-export function Attribution({ extra }: { extra?: string }) {
-  return <Foot left={ATTRIBUTION} right={extra} />
-}
-
 /** H1 watch switch: 52×32 ink track when on, a hairline ring with a small grey knob when off. */
-export function Toggle({ value, onChange, label, disabled }: { value: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
+export function Toggle({
+  value,
+  onChange,
+  label,
+  disabled,
+}: {
+  value: boolean
+  onChange: (v: boolean) => void
+  label: string
+  disabled?: boolean
+}) {
   return (
     <Tap
       accessibilityRole="switch"
@@ -307,7 +333,13 @@ const styles = StyleSheet.create({
   },
   btnSmallText: { fontSize: 14, lineHeight: 18 },
   btnOutline: { borderWidth: StyleSheet.hairlineWidth, borderColor: color.hair2 },
-  iconBtn: { width: layout.hit, height: layout.hit, alignItems: 'center', justifyContent: 'center', borderRadius: radius.btn },
+  iconBtn: {
+    width: layout.hit,
+    height: layout.hit,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.btn,
+  },
   topBar: { height: 56, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8 },
   topTitle: { flex: 1, textAlign: 'center', fontFamily: font.uiSemi, fontSize: 16, color: color.ink },
   topRight: { width: layout.hit, height: layout.hit },
@@ -320,9 +352,23 @@ const styles = StyleSheet.create({
   },
   list: { padding: 0, paddingVertical: 2, overflow: 'hidden' },
   loading: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  row: { minHeight: layout.row, flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: layout.card, paddingVertical: 12 },
+  row: {
+    minHeight: layout.row,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    paddingHorizontal: layout.card,
+    paddingVertical: 12,
+  },
   rowDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.hair2 },
-  foot: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, paddingHorizontal: 4, minHeight: 20 },
+  foot: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 4,
+    minHeight: 20,
+  },
   footLink: { borderRadius: 8 },
   sw: { width: 52, height: 32, borderRadius: 16, justifyContent: 'center' },
   swOn: { backgroundColor: color.ink },
@@ -345,5 +391,11 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   snackText: { flex: 1, fontFamily: font.ui, fontSize: 14, lineHeight: 18, color: color.ground },
-  snackLink: { fontFamily: font.uiSemi, fontSize: 14, lineHeight: 18, color: color.ground, textDecorationLine: 'underline' },
+  snackLink: {
+    fontFamily: font.uiSemi,
+    fontSize: 14,
+    lineHeight: 18,
+    color: color.ground,
+    textDecorationLine: 'underline',
+  },
 })

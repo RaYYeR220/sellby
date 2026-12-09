@@ -66,7 +66,9 @@ export function Hundred({
       onReadout(readout(dots, LANDMARKS[4]![0], LANDMARKS[4]![1]))
       return
     }
-    const timers = LANDMARKS.map(([sec, label]) => setTimeout(() => onReadout(readout(dots, sec, label)), LAND_MS + tau(sec) * PLAY_MS))
+    const timers = LANDMARKS.map(([sec, label]) =>
+      setTimeout(() => onReadout(readout(dots, sec, label)), LAND_MS + tau(sec) * PLAY_MS),
+    )
     return () => timers.forEach(clearTimeout)
     // replay restarts the clock
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -172,7 +174,12 @@ export function Hundred({
 
   if (frozen || !onLongPressDot) {
     return (
-      <View style={{ width: size, height: size }} accessible accessibilityRole="image" accessibilityLabel={ariaLabel(dots)}>
+      <View
+        style={{ width: size, height: size }}
+        accessible
+        accessibilityRole="image"
+        accessibilityLabel={ariaLabel(dots)}
+      >
         {canvas}
       </View>
     )
@@ -193,6 +200,16 @@ export function Hundred({
 }
 
 /** The frozen end state at list-row size (32 dp): survivors lifted so they still read, the dead as faint specks. */
-export function MicroHundred({ neighbors, seed, colors, size = 32 }: { neighbors: Neighbor[]; seed: string; colors: HundredColors; size?: number }) {
+export function MicroHundred({
+  neighbors,
+  seed,
+  colors,
+  size = 32,
+}: {
+  neighbors: Neighbor[]
+  seed: string
+  colors: HundredColors
+  size?: number
+}) {
   return <Hundred neighbors={neighbors} seed={seed} size={size} colors={colors} frozen />
 }
