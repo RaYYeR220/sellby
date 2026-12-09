@@ -17,6 +17,7 @@ import {
   SwapBody,
   type Commitment,
   type HoldingsResponse,
+  type Label,
   type LedgerResponse,
   type ProStatus,
   type SessionResponse,
@@ -117,6 +118,8 @@ export function createApp(d: AppDeps) {
     const items = d.db.freshLaunches(since, MIN_RESERVE_USD, 20).map((r) => ({
       mint: r.mint, pool: r.pool, symbol: r.symbol, name: r.name, dex: r.dex, createdAt: r.created_at,
       reserveUsdAt30m: r.reserve_usd, priceUsdAt30m: r.price_usd,
+      // The call the model made at 30 minutes: the same prediction that goes into the hourly on-chain commitment.
+      labelAt30m: (r.label as Label | null) ?? null, pAt30m: r.p ?? null,
     }));
     return c.json({ items, attribution: ATTRIBUTION });
   });

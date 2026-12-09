@@ -179,4 +179,7 @@ export interface FreshLaunch {
   createdAt: string;
   reserveUsdAt30m: number;
   priceUsdAt30m: number | null;
+  /** Sellby's call at the 30-minute snapshot (null before the model was live). */
+  labelAt30m: Label | null;
+  pAt30m: number | null;
 }

@@ -226,9 +226,9 @@ export function openDb(path: string) {
 
     /** Tokens created since `sinceIso` whose pool still held at least `minReserveUsd` at the 30-minute snapshot, newest first. */
     freshLaunches: (sinceIso: string, minReserveUsd: number, limit = 20) =>
-      q<{ mint: string; pool: string; symbol: string | null; name: string | null; dex: string; created_at: string; reserve_usd: number; price_usd: number | null }>(
-        `SELECT p.mint, p.pool, p.symbol, p.name, p.dex, p.created_at, s.reserve_usd, s.price_usd
-         FROM snapshots s JOIN pools p ON p.pool = s.pool
+      q<{ mint: string; pool: string; symbol: string | null; name: string | null; dex: string; created_at: string; reserve_usd: number; price_usd: number | null; p: number | null; label: string | null }>(
+        `SELECT p.mint, p.pool, p.symbol, p.name, p.dex, p.created_at, s.reserve_usd, s.price_usd, pr.p, pr.label
+         FROM snapshots s JOIN pools p ON p.pool = s.pool LEFT JOIN predictions pr ON pr.snapshot_id = s.id
          WHERE s.age_bucket = '30m' AND p.created_at >= ? AND s.reserve_usd >= ?
          ORDER BY p.created_at DESC LIMIT ?`,
         sinceIso, minReserveUsd, limit,

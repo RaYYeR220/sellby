@@ -157,16 +157,18 @@ export default function CheckScreen() {
       {launches.length ? (
         <>
           <SectionTitle>New on Solana</SectionTitle>
-          <Text style={[type.small, styles.sectNote]}>Launched in the last 6 hours and still holding $5k or more half an hour in.</Text>
+          <Text style={[type.small, styles.sectNote]}>Launched in the last 6 hours and still holding $5k or more half an hour in. The call shown is the one Sellby made at 30 minutes.</Text>
           <ListCard>
             {launches.map((l, i) => {
               const age = (Date.now() - Date.parse(l.createdAt)) / 1000
+              // Sellby's committed call at 30 minutes, once the model is live; until then, the pool's size then.
+              const called = l.labelAt30m !== null && l.labelAt30m !== 'unrated'
               return (
                 <ListRow
                   key={l.pool}
                   first={i === 0}
                   onPress={() => router.push({ pathname: '/verdict/[mint]', params: { mint: l.mint, pool: l.pool } })}
-                  accessibilityLabel={`Check $${l.symbol || '?'}, ${fmtAge(age)}, ${fmtUsd(l.reserveUsdAt30m)} in the pool at 30 minutes`}
+                  accessibilityLabel={`Check $${l.symbol || '?'}, ${fmtAge(age)}, ${called ? `${LABEL_TEXT[l.labelAt30m!]} at 30 minutes, ` : ''}${fmtUsd(l.reserveUsdAt30m)} in the pool at 30 minutes`}
                 >
                   <TokenMark symbol={l.symbol ?? '?'} seed={l.mint} />
                   <View style={styles.rowText}>
@@ -175,9 +177,10 @@ export default function CheckScreen() {
                     </Text>
                     <Text style={type.meta} numberOfLines={1}>
                       {fmtAge(age)} · {dexName(l.dex)}
+                      {called ? ` · ${fmtUsd(l.reserveUsdAt30m)} at 30 min` : ''}
                     </Text>
                   </View>
-                  <Text style={type.rowLabel}>{fmtUsd(l.reserveUsdAt30m)}</Text>
+                  <Text style={type.rowLabel}>{called ? rowLabelText(l.labelAt30m!) : fmtUsd(l.reserveUsdAt30m)}</Text>
                   <Ionicons name="chevron-forward" size={16} color={color.muted} />
                 </ListRow>
               )

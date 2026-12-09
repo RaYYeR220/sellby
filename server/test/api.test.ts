@@ -83,10 +83,13 @@ describe("api", () => {
     snap("BBBpool", "BBBmint", "2026-12-09T08:00:00Z", 2_000); // under the $5k universe
     snap("CCCpool", "CCCmint", "2026-12-09T08:30:00Z", 7_500);
     snap("DDDpool", "DDDmint", "2026-12-08T20:00:00Z", 50_000); // older than 6 h
+    const aaa = db.raw.prepare(`SELECT id FROM snapshots WHERE pool = 'AAApool'`).get() as { id: number };
+    db.insertPrediction({ snapshot_id: aaa.id, model_hash: "m", p: 0.91, label: "likely_dead", features_sha256: "f", at: "2026-12-09T09:30:00Z" });
     const r = await app.request("/v1/fresh");
-    const body = (await r.json()) as { items: Array<{ mint: string; symbol: string; reserveUsdAt30m: number; createdAt: string }>; attribution: string };
+    const body = (await r.json()) as { items: Array<Record<string, unknown> & { mint: string }>; attribution: string };
     expect(body.items.map((i) => i.mint)).toEqual(["AAAmint", "CCCmint"]);
-    expect(body.items[0]).toMatchObject({ symbol: "AAA", reserveUsdAt30m: 12_000, createdAt: "2026-12-09T09:00:00Z", dex: "pumpswap" });
+    expect(body.items[0]).toMatchObject({ symbol: "AAA", reserveUsdAt30m: 12_000, createdAt: "2026-12-09T09:00:00Z", dex: "pumpswap", labelAt30m: "likely_dead", pAt30m: 0.91 });
+    expect(body.items[1]).toMatchObject({ labelAt30m: null, pAt30m: null });
     expect(body.attribution).toBe("Data by CoinGecko API");
   });
 
