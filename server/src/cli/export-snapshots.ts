@@ -5,7 +5,7 @@ import { openDb } from "../db/db.ts";
 import { hourKey, hourLeaves } from "../eval/commit.ts";
 
 // Writes eval/results/snapshots-<date>.jsonl: one line per eval snapshot with its hour and leaf fields.
-const { values } = parseArgs({ options: { date: { type: "string" }, db: { type: "string" }, out: { type: "string", default: "eval/results" } } });
+const { values } = parseArgs({ options: { date: { type: "string" }, db: { type: "string" }, out: { type: "string", default: "../eval/results" } } });
 const cfg = loadConfig();
 const db = openDb(values.db ?? cfg.dbPath);
 const day = values.date ?? new Date().toISOString().slice(0, 10);

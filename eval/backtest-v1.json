@@ -1,0 +1,384 @@
+{
+ "to": "2026-12-10T19:04:03.178Z",
+ "minReserveUsd": 5000,
+ "results": [
+  {
+   "bucket": "30m",
+   "trainAll": 4632,
+   "trainUniverse": 932,
+   "test": 244,
+   "allRows": {
+    "n": 244,
+    "baseRateDead": 0.6475409836065574,
+    "ours": {
+     "auc": 0.9154400942007653,
+     "brier": 0.10185658750200169,
+     "likelyDead": {
+      "tp": 109,
+      "fp": 8,
+      "tn": 78,
+      "fn": 49,
+      "precision": 0.9316239316239316,
+      "recall": 0.689873417721519,
+      "flaggedShare": 0.47950819672131145
+     },
+     "holdingUpN": 82,
+     "holdingUpAlive": 0.8292682926829268
+    },
+    "authorityChecklist": {
+     "n": 244,
+     "tp": 0,
+     "fp": 0,
+     "tn": 86,
+     "fn": 158,
+     "precision": null,
+     "recall": 0,
+     "flaggedShare": 0
+    },
+    "fullChecklist": {
+     "n": 244,
+     "tp": 7,
+     "fp": 19,
+     "tn": 67,
+     "fn": 151,
+     "precision": 0.2692307692307692,
+     "recall": 0.04430379746835443,
+     "flaggedShare": 0.10655737704918032
+    },
+    "gtScore": {
+     "n": 244,
+     "tp": 157,
+     "fp": 86,
+     "tn": 0,
+     "fn": 1,
+     "precision": 0.6460905349794238,
+     "recall": 0.9936708860759493,
+     "flaggedShare": 0.9959016393442623,
+     "auc": 0.28333823962319693
+    },
+    "alwaysTrap": {
+     "tp": 158,
+     "fp": 86,
+     "tn": 0,
+     "fn": 0,
+     "precision": 0.6475409836065574,
+     "recall": 1,
+     "flaggedShare": 1
+    }
+   },
+   "universeOnly": {
+    "n": 244,
+    "baseRateDead": 0.6475409836065574,
+    "ours": {
+     "auc": 0.9367824551074477,
+     "brier": 0.08831078719522809,
+     "likelyDead": {
+      "tp": 125,
+      "fp": 9,
+      "tn": 77,
+      "fn": 33,
+      "precision": 0.9328358208955224,
+      "recall": 0.7911392405063291,
+      "flaggedShare": 0.5491803278688525
+     },
+     "holdingUpN": 74,
+     "holdingUpAlive": 0.8918918918918919
+    },
+    "authorityChecklist": {
+     "n": 244,
+     "tp": 0,
+     "fp": 0,
+     "tn": 86,
+     "fn": 158,
+     "precision": null,
+     "recall": 0,
+     "flaggedShare": 0
+    },
+    "fullChecklist": {
+     "n": 244,
+     "tp": 7,
+     "fp": 19,
+     "tn": 67,
+     "fn": 151,
+     "precision": 0.2692307692307692,
+     "recall": 0.04430379746835443,
+     "flaggedShare": 0.10655737704918032
+    },
+    "gtScore": {
+     "n": 244,
+     "tp": 157,
+     "fp": 86,
+     "tn": 0,
+     "fn": 1,
+     "precision": 0.6460905349794238,
+     "recall": 0.9936708860759493,
+     "flaggedShare": 0.9959016393442623,
+     "auc": 0.28333823962319693
+    },
+    "alwaysTrap": {
+     "tp": 158,
+     "fp": 86,
+     "tn": 0,
+     "fn": 0,
+     "precision": 0.6475409836065574,
+     "recall": 1,
+     "flaggedShare": 1
+    }
+   }
+  },
+  {
+   "bucket": "2h",
+   "trainAll": 3668,
+   "trainUniverse": 424,
+   "test": 97,
+   "allRows": {
+    "n": 97,
+    "baseRateDead": 0.31958762886597936,
+    "ours": {
+     "auc": 0.9042033235581622,
+     "brier": 0.12072075068504674,
+     "likelyDead": {
+      "tp": 12,
+      "fp": 2,
+      "tn": 64,
+      "fn": 19,
+      "precision": 0.8571428571428571,
+      "recall": 0.3870967741935484,
+      "flaggedShare": 0.14432989690721648
+     },
+     "holdingUpN": 71,
+     "holdingUpAlive": 0.8450704225352113
+    },
+    "authorityChecklist": {
+     "n": 0,
+     "tp": 0,
+     "fp": 0,
+     "tn": 0,
+     "fn": 0,
+     "precision": null,
+     "recall": null,
+     "flaggedShare": 0
+    },
+    "fullChecklist": {
+     "n": 0,
+     "tp": 0,
+     "fp": 0,
+     "tn": 0,
+     "fn": 0,
+     "precision": null,
+     "recall": null,
+     "flaggedShare": 0
+    },
+    "gtScore": {
+     "n": 0,
+     "tp": 0,
+     "fp": 0,
+     "tn": 0,
+     "fn": 0,
+     "precision": null,
+     "recall": null,
+     "flaggedShare": 0,
+     "auc": 0.5
+    },
+    "alwaysTrap": {
+     "tp": 31,
+     "fp": 66,
+     "tn": 0,
+     "fn": 0,
+     "precision": 0.31958762886597936,
+     "recall": 1,
+     "flaggedShare": 1
+    }
+   },
+   "universeOnly": {
+    "n": 97,
+    "baseRateDead": 0.31958762886597936,
+    "ours": {
+     "auc": 0.8958944281524927,
+     "brier": 0.12358805882956915,
+     "likelyDead": {
+      "tp": 17,
+      "fp": 1,
+      "tn": 65,
+      "fn": 14,
+      "precision": 0.9444444444444444,
+      "recall": 0.5483870967741935,
+      "flaggedShare": 0.18556701030927836
+     },
+     "holdingUpN": 63,
+     "holdingUpAlive": 0.873015873015873
+    },
+    "authorityChecklist": {
+     "n": 0,
+     "tp": 0,
+     "fp": 0,
+     "tn": 0,
+     "fn": 0,
+     "precision": null,
+     "recall": null,
+     "flaggedShare": 0
+    },
+    "fullChecklist": {
+     "n": 0,
+     "tp": 0,
+     "fp": 0,
+     "tn": 0,
+     "fn": 0,
+     "precision": null,
+     "recall": null,
+     "flaggedShare": 0
+    },
+    "gtScore": {
+     "n": 0,
+     "tp": 0,
+     "fp": 0,
+     "tn": 0,
+     "fn": 0,
+     "precision": null,
+     "recall": null,
+     "flaggedShare": 0,
+     "auc": 0.5
+    },
+    "alwaysTrap": {
+     "tp": 31,
+     "fp": 66,
+     "tn": 0,
+     "fn": 0,
+     "precision": 0.31958762886597936,
+     "recall": 1,
+     "flaggedShare": 1
+    }
+   }
+  },
+  {
+   "bucket": "6h",
+   "trainAll": 3259,
+   "trainUniverse": 288,
+   "test": 82,
+   "allRows": {
+    "n": 82,
+    "baseRateDead": 0.21951219512195122,
+    "ours": {
+     "auc": 0.8585069444444444,
+     "brier": 0.1368063639239547,
+     "likelyDead": {
+      "tp": 2,
+      "fp": 2,
+      "tn": 62,
+      "fn": 16,
+      "precision": 0.5,
+      "recall": 0.1111111111111111,
+      "flaggedShare": 0.04878048780487805
+     },
+     "holdingUpN": 72,
+     "holdingUpAlive": 0.8472222222222222
+    },
+    "authorityChecklist": {
+     "n": 0,
+     "tp": 0,
+     "fp": 0,
+     "tn": 0,
+     "fn": 0,
+     "precision": null,
+     "recall": null,
+     "flaggedShare": 0
+    },
+    "fullChecklist": {
+     "n": 0,
+     "tp": 0,
+     "fp": 0,
+     "tn": 0,
+     "fn": 0,
+     "precision": null,
+     "recall": null,
+     "flaggedShare": 0
+    },
+    "gtScore": {
+     "n": 0,
+     "tp": 0,
+     "fp": 0,
+     "tn": 0,
+     "fn": 0,
+     "precision": null,
+     "recall": null,
+     "flaggedShare": 0,
+     "auc": 0.5
+    },
+    "alwaysTrap": {
+     "tp": 18,
+     "fp": 64,
+     "tn": 0,
+     "fn": 0,
+     "precision": 0.21951219512195122,
+     "recall": 1,
+     "flaggedShare": 1
+    }
+   },
+   "universeOnly": {
+    "n": 82,
+    "baseRateDead": 0.21951219512195122,
+    "ours": {
+     "auc": 0.9071180555555556,
+     "brier": 0.10208249410953502,
+     "likelyDead": {
+      "tp": 1,
+      "fp": 2,
+      "tn": 62,
+      "fn": 17,
+      "precision": 0.3333333333333333,
+      "recall": 0.05555555555555555,
+      "flaggedShare": 0.036585365853658534
+     },
+     "holdingUpN": 56,
+     "holdingUpAlive": 0.9642857142857143
+    },
+    "authorityChecklist": {
+     "n": 0,
+     "tp": 0,
+     "fp": 0,
+     "tn": 0,
+     "fn": 0,
+     "precision": null,
+     "recall": null,
+     "flaggedShare": 0
+    },
+    "fullChecklist": {
+     "n": 0,
+     "tp": 0,
+     "fp": 0,
+     "tn": 0,
+     "fn": 0,
+     "precision": null,
+     "recall": null,
+     "flaggedShare": 0
+    },
+    "gtScore": {
+     "n": 0,
+     "tp": 0,
+     "fp": 0,
+     "tn": 0,
+     "fn": 0,
+     "precision": null,
+     "recall": null,
+     "flaggedShare": 0,
+     "auc": 0.5
+    },
+    "alwaysTrap": {
+     "tp": 18,
+     "fp": 64,
+     "tn": 0,
+     "fn": 0,
+     "precision": 0.21951219512195122,
+     "recall": 1,
+     "flaggedShare": 1
+    }
+   }
+  },
+  {
+   "bucket": "24h",
+   "trainAll": 879,
+   "trainUniverse": 68,
+   "test": 11
+  }
+ ]
+}

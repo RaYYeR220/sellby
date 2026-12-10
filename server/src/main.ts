@@ -125,7 +125,7 @@ let card: { at: number; value: Scorecard | null } = { at: 0, value: null };
 function currentScorecard(): Scorecard | null {
   const from = process.env.EVAL_FROM;
   const to = process.env.EVAL_TO;
-  if (!artifact || !from || !to) return null;
+  if (!artifact || !from || !to || Date.now() < Date.parse(from)) return null; // not_ready until the window opens
   if (Date.now() - card.at < 10 * 60e3) return card.value;
   const end = new Date(Math.min(Date.now(), Date.parse(to))).toISOString();
   card = { at: Date.now(), value: scorecard(db, artifact, { from, to: end }, new Date().toISOString()) };

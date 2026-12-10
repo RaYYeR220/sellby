@@ -12,7 +12,7 @@ import { artifactHash, type ModelArtifact } from "../model/artifact.ts";
 const { values } = parseArgs({
   options: {
     model: { type: "string", default: "models/v1.json" },
-    results: { type: "string", default: "eval/results" },
+    results: { type: "string", default: "../eval/results" }, // run from server/
     wallet: { type: "string", default: "CbLotf8nU88p6KVtxWH1uLk2fWcLPpLV6JGQJofyzCJG" },
   },
 });
