@@ -39,9 +39,13 @@ for (let page = 0; page < 20; page++) {
   const sigs = await rpc.getSignaturesForAddress(address(values.wallet!), { limit: 1000, before }).send();
   if (sigs.length === 0) break;
   for (const s of sigs) {
-    const m = s.memo ?? "";
-    const hit = /sellby:v1:(model|hour):[^\s"]+/.exec(m);
-    if (hit) memos.set(hit[0], { memo: hit[0], sig: s.signature });
+    if (s.err) continue;
+    // Read the memo from the transaction itself: RPCs fill the `memo` field above only for the memo program addresses they know.
+    const tx = await rpc.getTransaction(s.signature, { encoding: "json", maxSupportedTransactionVersion: 0 }).send();
+    for (const line of tx?.meta?.logMessages ?? []) {
+      const hit = /sellby:v1:(model|hour):[^\s"]+/.exec(line);
+      if (hit) memos.set(hit[0], { memo: hit[0], sig: s.signature });
+    }
   }
   before = sigs[sigs.length - 1]!.signature;
 }
@@ -58,4 +62,4 @@ for (const [hour, rows] of [...byHour.entries()].sort()) {
   console.log(`${hour}  n=${String(rows.length).padStart(3)}  ${ok ? "ok " : "MISMATCH"}  ${ok ? `https://solscan.io/tx/${memos.get(want)!.sig}` : want}`);
 }
 console.log(bad ? `${bad} problem(s)` : "everything matches the chain");
-process.exit(bad ? 1 : 0);
+process.exitCode = bad ? 1 : 0;
