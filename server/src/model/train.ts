@@ -39,12 +39,13 @@ export function trainArtifact(
   db: Db,
   window: { from: string; to: string },
   nowIso: string,
-  opts: TrainOptions = {},
+  opts: TrainOptions & { minReserveUsd?: number } = {},
 ): { artifact: ModelArtifact; reports: TrainReport[] } {
   const ageBuckets: ModelArtifact["ageBuckets"] = {};
   const reports: TrainReport[] = [];
   for (const bucket of AGE_BUCKETS) {
-    const rows = labeledRows(db, bucket, window);
+    const all = labeledRows(db, bucket, window);
+    const rows = opts.minReserveUsd === undefined ? all : all.filter((r) => (r.reserveUsd ?? 0) >= opts.minReserveUsd!);
     const pos = rows.filter((r) => r.y === 1).length;
     const baseRateDead = rows.length ? pos / rows.length : 0;
     if (rows.length < 40 || pos < 5 || rows.length - pos < 5) {
@@ -63,7 +64,10 @@ export function trainArtifact(
     ageBuckets[bucket] = bm;
     reports.push({ bucket, n: rows.length, baseRateDead, holdoutAuc });
   }
-  const base = { version: "v1" as const, trainedAt: nowIso, trainWindow: window, thresholds: { ...THRESHOLDS }, ageBuckets };
+  const base = {
+    version: "v1" as const, trainedAt: nowIso, trainWindow: window, thresholds: { ...THRESHOLDS }, ageBuckets,
+    ...(opts.minReserveUsd === undefined ? {} : { trainMinReserveUsd: opts.minReserveUsd }),
+  };
   return { artifact: { ...base, sha256: artifactHash(base) }, reports };
 }
 

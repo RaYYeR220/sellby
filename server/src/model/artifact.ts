@@ -14,6 +14,8 @@ export interface ModelArtifact {
   trainWindow: { from: string; to: string };
   thresholds: { likelyDead: number; coinFlip: number };
   ageBuckets: Partial<Record<AgeBucket, BucketModel>>;
+  /** When set, each bucket model was trained only on snapshots with at least this much in the pool. */
+  trainMinReserveUsd?: number;
   sha256: string;
 }
 
