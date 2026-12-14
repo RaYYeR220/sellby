@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls", "delegate_permission/common.get_login_creds"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.sellby",
+      "sha256_cert_fingerprints": ["6C:7F:EF:12:D6:33:5C:D4:8E:95:20:61:7E:B0:CB:E2:9B:00:97:DC:25:3C:8E:C0:54:6A:23:47:F3:47:A3:A8"]
+    }
+  }
+]
