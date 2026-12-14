@@ -55,4 +55,5 @@ export const T = {
   headlineAlive: (alive: number, n: number) => `${alive} of the ${n} tokens most like this were still trading a day later.`,
   headlineEstablished: () => `Outside the model: this token is more than a week old or already listed on CoinGecko.`,
   headlineUnrated: () => `Not enough history yet to compare this token with others its age.`,
+  headlineDrained: (usd: number) => `Only ${fmtUsd(usd)} is left in its pool. Under $1,000 is how Sellby counts a token as dead.`,
 };

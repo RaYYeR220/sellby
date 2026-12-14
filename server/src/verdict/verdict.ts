@@ -7,6 +7,7 @@ import { authorityChecklistFlag, fullChecklistFlag } from "../model/baselines.ts
 import { authorityLive, extractFeatures, top10Pct, type FeatureName, type FeatureVector } from "../model/features.ts";
 import { contributions, predict, standardize } from "../model/logistic.ts";
 import { neighborsSurvival, survivalDots, type NeighborRow, type Survival } from "../model/neighbors.ts";
+import { DEATH_RESERVE_USD } from "../model/outcome.ts";
 import { T } from "./sentences.ts";
 
 export type { Label, Reason, Tone, Verdict } from "../contract.ts";
@@ -172,6 +173,9 @@ export function buildVerdict(inp: VerdictInput, ctx: ModelContext): Verdict {
       if (pool.length > 0) survival = neighborsSurvival(pool, standardize(m, x), 100);
     }
   }
+  // A pool already under the death line is dead by Sellby's own rule; the model, trained on pools with $5k+, never saw one.
+  const drained = label !== "established" && reserve !== null && reserve < DEATH_RESERVE_USD;
+  if (drained) label = "likely_dead";
 
   const ranked = candidates(inp, label)
     .map((c) => ({ c, w: c.priority === 0 ? Infinity : Math.abs(contrib[c.feature] ?? 0) * 10 + (10 - c.priority) * 0.01 }))
@@ -190,6 +194,7 @@ export function buildVerdict(inp: VerdictInput, ctx: ModelContext): Verdict {
 
   let headline: string;
   if (label === "established") headline = T.headlineEstablished();
+  else if (drained) headline = T.headlineDrained(reserve!);
   else if (!survival || survival.n === 0) headline = T.headlineUnrated();
   else if (survival.medianLife !== ">24h") headline = T.headlineDying(survival.n, survival.medianLife);
   else headline = T.headlineAlive(survival.alive24, survival.n);

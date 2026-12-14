@@ -58,6 +58,15 @@ describe("buildVerdict", () => {
     expect(buildVerdict(input(), ctx(0.2)).label).toBe("holding_up");
   });
 
+  it("calls a pool with under $1,000 left Likely dead, whatever the model says (it is dead by Sellby's own rule)", () => {
+    const drained = { ...poolAttrs, reserve_in_usd: "12.5" } as PoolAttrs;
+    const v = buildVerdict(input({ poolAttrs: drained }), ctx(0.2));
+    expect(v.label).toBe("likely_dead");
+    expect(v.headline).toBe("Only $13 is left in its pool. Under $1,000 is how Sellby counts a token as dead.");
+    // a healthy pool still follows the model
+    expect(buildVerdict(input(), ctx(0.2)).label).toBe("holding_up");
+  });
+
   it("builds the sell-by headline from neighbours", () => {
     const v = buildVerdict(input(), ctx(0.86));
     expect(v.sellBy).toEqual({ medianLife: "3h", alive24: 1, n: 3 });
