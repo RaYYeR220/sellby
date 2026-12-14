@@ -4,6 +4,10 @@
 
 Live site and scorecard: **https://getsellby.vercel.app** · Android APK: [latest release](https://github.com/RaYYeR220/sellby/releases/latest) · Data by [CoinGecko API](https://www.coingecko.com/en/api)
 
+Built from scratch for CoinGecko × Superteam's Long Tail hackathon, December 2026.
+
+![The home screen with new Solana launches and Sellby's call at 30 minutes; a verdict with the 100 nearest past tokens as dots](docs/screenshots/app.png)
+
 ## Why
 
 The usual rug checklist asks whether the mint and freeze authorities are revoked, whether LP is burned and who holds the top 10. Every pump.fun graduate passes the first two by construction: mint and freeze were revoked on all 111 graduates we checked. And CoinGecko's top-10 figure counts the pool's own vault as a holder, so the third flags nearly everything. A checklist that passes every token can't tell you which one dies tonight.
@@ -20,6 +24,18 @@ Whether that works better than the checklist is tested in public. The model was 
 - **Exit alarms.** Sellby watches the pools of the tokens you hold through CoinGecko's WebSocket stream and liquidity events, and sends a push the moment one starts draining. The alarm opens a fresh verdict with a one-tap sell.
 - **Ledger and widget.** Passes, buys and how they turned out, plus a home-screen widget with your last checks.
 - **Pro.** Free accounts watch 3 tokens. Seeker Genesis Token holders get Pro free; anyone else can pay 500 SKR for 30 days, verified on chain.
+
+## Screenshots
+
+The release build on live data: the home screen lists new Solana launches with the call Sellby made at 30 minutes; a verdict shows the 100 nearest past tokens, how many were still trading a day later, and the reasons with their CoinGecko sources (above).
+
+![The public scorecard: what happened to tokens after each of Sellby's calls during the test window](docs/screenshots/scorecard.png)
+
+The public scorecard during the test window: each dot is 1% of the tokens behind a call, solid if the token was still trading a day later.
+
+![The landing page with a real verdict on the phone](docs/screenshots/landing.png)
+
+The site replays a real, recent verdict from the live server.
 
 ## How CoinGecko API is used
 
@@ -49,6 +65,10 @@ Each response is kept as a receipt: endpoint, time and the SHA-256 of the body. 
 ## How it's checked
 
 [`eval/PREREGISTRATION.md`](eval/PREREGISTRATION.md) fixes the question, the universe (tokens with at least $5,000 of liquidity 30 minutes after launch), what counts as dead (price at or below 10% of the snapshot, or under $1,000 in the pool, 24 hours later), the methods compared (Sellby, the authority checklist, the full checklist, CoinGecko's GT Score, and always calling it a trap) and the window: **2026-12-11 00:00 to 2026-12-14 12:00 UTC**.
+
+Before the window, the same comparison on earlier data (time-ordered split, tested on 244 tokens at 30 minutes, 64.8% of them dead a day later): Sellby's *Likely dead* caught 79.1% of the tokens that died with 93.3% of its calls right (AUC 0.937); the full checklist caught 4.4% at 26.9%; the authority checklist flagged none, because mint and freeze were revoked on every one; GT Score below 75 flagged 99.6% (AUC 0.283). Details in the pre-registration.
+
+The model's hash went on chain on Dec 10 at 19:06 UTC, and every hour of the window followed. Two interruptions during the window, including a 15-hour server outage on Dec 13 to 14, are described in [`PROOF.md`](PROOF.md).
 
 The live scorecard is at **https://getsellby.vercel.app/scorecard**. To check the commitments yourself:
 
