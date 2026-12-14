@@ -72,13 +72,19 @@ export function SellByLine({ headline, style }: { headline: string; style?: obje
   )
 }
 
-export function ReasonCard({ v, r }: { v: Verdict; r: Reason }) {
-  return (
-    <Card style={styles.ins}>
+export function ReasonCard({ v, r, onPress }: { v: Verdict; r: Reason; onPress?: () => void }) {
+  const body = (
+    <>
       <Text style={type.num}>{reasonNumber(r)}</Text>
       <Text style={styles.rt}>{r.sentence}</Text>
       <Text style={[type.small, { marginTop: 6 }]}>{sourceLabel(v, r)}</Text>
-    </Card>
+    </>
+  )
+  if (!onPress) return <Card style={styles.ins}>{body}</Card>
+  return (
+    <Tap onPress={onPress} accessibilityRole="button" accessibilityHint="Shows the CoinGecko response this number came from">
+      <Card style={styles.ins}>{body}</Card>
+    </Tap>
   )
 }
 

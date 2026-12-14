@@ -3,15 +3,19 @@ import { router } from 'expo-router'
 import { api } from '@/api/client'
 import type { Resolution } from '@/api/contract'
 
-/** Resolves shared/pasted/scanned text and routes to the verdict, the clone picker, or returns a hint to show. */
-export async function openFromText(text: string): Promise<string | null> {
+/**
+ * Resolves shared/pasted/scanned text and routes to the verdict, the clone picker, or returns a hint to show.
+ * `replace` swaps out the current screen (the share landing) so Back goes home, not to a spinner.
+ */
+export async function openFromText(text: string, opts: { replace?: boolean } = {}): Promise<string | null> {
   const r: Resolution = await api.resolve(text)
+  const go = opts.replace ? router.replace : router.push
   if (r.status === 'ok') {
-    router.push({ pathname: '/verdict/[mint]', params: { mint: r.mint, pool: r.pool } })
+    go({ pathname: '/verdict/[mint]', params: { mint: r.mint, pool: r.pool } })
     return null
   }
   if (r.status === 'choose') {
-    router.push({ pathname: '/choose', params: { data: JSON.stringify(r) } })
+    go({ pathname: '/choose', params: { data: JSON.stringify(r) } })
     return null
   }
   return r.hint

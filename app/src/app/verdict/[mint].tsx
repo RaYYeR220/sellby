@@ -304,7 +304,22 @@ export default function VerdictScreen() {
         {/* why */}
         {v.reasons.length ? <Text style={[type.sect, styles.sect]}>Why</Text> : null}
         {v.reasons.map((r) => (
-          <ReasonCard key={r.id} v={v} r={r} />
+          <ReasonCard
+            key={r.id}
+            v={v}
+            r={r}
+            onPress={() => {
+              const rc = v.receipts.find((x) => x.id === r.receiptId)
+              setSheet({
+                title: 'CoinGecko receipt',
+                body: rc ? rc.endpoint : 'No receipt for this number.',
+                note: rc
+                  ? `Fetched ${new Date(rc.fetchedAt).toUTCString().replace(' GMT', ' UTC')}. SHA-256 of the response: ${rc.bodySha256}`
+                  : '',
+                mint: null,
+              })
+            }}
+          />
         ))}
 
         {v.checklist.authorityFlagged !== null ? <ChecklistCard v={v} /> : null}
@@ -357,7 +372,7 @@ export default function VerdictScreen() {
         </View>
       </View>
 
-      {/* receipt sheet: long-press a dot */}
+      {/* sheet: a past token (long-press a dot) or a reason's CoinGecko receipt (tap a reason) */}
       <Modal
         visible={sheet !== null}
         transparent

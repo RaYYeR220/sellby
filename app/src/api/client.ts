@@ -1,4 +1,5 @@
 import Constants from 'expo-constants'
+import { AppState } from 'react-native'
 import { createMMKV } from 'react-native-mmkv'
 import type {
   FreshLaunch,
@@ -39,6 +40,27 @@ export function setSession(s: { token: string; wallet: string } | null) {
   else storage.remove('session')
 }
 
+/**
+ * Resolves once the app is in the foreground, or after `maxMs`. Android refuses network to an app that is
+ * still in the background, which is where Sellby is for a moment after a wallet hands control back.
+ */
+export function whenActive(maxMs = 3000): Promise<void> {
+  if (AppState.currentState === 'active') return Promise.resolve()
+  return new Promise((resolve) => {
+    const timer = setTimeout(done, maxMs)
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') done()
+    })
+    function done() {
+      clearTimeout(timer)
+      sub.remove()
+      resolve()
+    }
+  })
+}
+
+const pause = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
 async function call<T>(path: string, init: RequestInit & { auth?: boolean } = {}): Promise<T> {
   const headers: Record<string, string> = { accept: 'application/json' }
   if (init.body) headers['content-type'] = 'application/json'
@@ -50,7 +72,18 @@ async function call<T>(path: string, init: RequestInit & { auth?: boolean } = {}
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), 45_000)
   try {
-    const res = await fetch(`${API_BASE}${path}`, { ...init, headers, signal: controller.signal })
+    let res: Response
+    // A request that fails before reaching the server (no socket, no DNS) is retried twice; HTTP errors are not.
+    for (let attempt = 0; ; attempt++) {
+      await whenActive()
+      try {
+        res = await fetch(`${API_BASE}${path}`, { ...init, headers, signal: controller.signal })
+        break
+      } catch (e) {
+        if (attempt >= 2 || controller.signal.aborted) throw e
+        await pause(700 * (attempt + 1))
+      }
+    }
     const body = (await res.json().catch(() => ({}))) as Record<string, unknown>
     if (!res.ok) {
       if (res.status === 401 && init.auth) setSession(null)

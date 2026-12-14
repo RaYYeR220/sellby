@@ -29,9 +29,9 @@ export default function SharedScreen() {
           setHint('Nothing readable came through. Try sharing the link or the address instead of the post.')
           return
         }
-        const h = await openFromText(text)
+        // On success the verdict (or the clone picker) replaces this screen; only a hint keeps us here.
+        const h = await openFromText(text, { replace: true })
         if (h) setHint(h)
-        else router.replace('/')
       } catch (e) {
         setHint(e instanceof ApiError ? (e.hint ?? e.code) : 'Could not read what you shared. Check your connection.')
       }
