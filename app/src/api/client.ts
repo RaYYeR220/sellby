@@ -15,7 +15,7 @@ import type {
 } from './contract'
 
 export const API_BASE: string =
-  (Constants.expoConfig?.extra as { apiBase?: string } | undefined)?.apiBase ?? 'https://34-159-117-35.sslip.io'
+  (Constants.expoConfig?.extra as { apiBase?: string } | undefined)?.apiBase ?? 'https://34-179-213-203.sslip.io'
 
 export const storage = createMMKV({ id: 'sellby' })
 

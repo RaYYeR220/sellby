@@ -2,7 +2,7 @@
    { ok: false } and the page shows a quiet sentence instead. */
 (function (global) {
   'use strict';
-  const API = 'https://34-159-117-35.sslip.io';
+  const API = 'https://34-179-213-203.sslip.io';
 
   async function get(path, timeoutMs) {
     const ctl = new AbortController();
