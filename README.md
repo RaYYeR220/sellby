@@ -2,7 +2,7 @@
 
 **Every token has a sell-by date.** Share a brand-new Solana token to Sellby and in about three seconds it shows how long the 100 tokens most like it lasted, why, and what you could still get out of the pool. Then you pass or buy, and Sellby keeps watching what you hold.
 
-Live site and scorecard: **https://getsellby.vercel.app** · Android APK: [latest release](https://github.com/RaYYeR220/sellby/releases/latest) · Data by [CoinGecko API](https://www.coingecko.com/en/api)
+Live site and scorecard: **https://getsellby.vercel.app** · Android APK: [latest release](https://github.com/RaYYeR220/sellby/releases/latest) · Demo (2:56): https://youtu.be/8Qpq6X23aTA · Data by [CoinGecko API](https://www.coingecko.com/en/api)
 
 **In a pre-registered test on 2,638 new Solana tokens, when Sellby said *Likely dead* at 30 minutes old it was right 90.6% of the time and caught 85.2% of the tokens that died a day later. The mint-and-freeze rug checklist flagged none of them.** Model committed on Solana before the test, every call committed hourly; [results](eval/RESULTS.md).
 
