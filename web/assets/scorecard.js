@@ -106,8 +106,11 @@
     }
     const [k0, l0] = have[0], b0 = per[k0];
     const ld = b0.ours.likelyDead, full = b0.fullChecklist;
-    $('summary').innerHTML = 'At ' + l0 + ' old, Sellby’s Likely dead caught <b class="num">' + pct(ld.recall) + '</b> of the tokens that died, and <b class="num">' + pct(ld.precision) +
-      '</b> of those calls were right. The full rug checklist caught <b class="num">' + pct(full.recall) + '</b> at <b class="num">' + pct(full.precision) + '</b>.';
+    // Every outcome of the window is known 24 hours after its last call.
+    const final = s.window && Date.now() > Date.parse(s.window.to) + 24.5 * 3600e3;
+    $('summary').innerHTML = (final ? 'Final. ' : '') + 'At ' + l0 + ' old, Sellby’s Likely dead caught <b class="num">' + pct(ld.recall) + '</b> of the tokens that died, and <b class="num">' + pct(ld.precision) +
+      '</b> of those calls were right. The full rug checklist caught <b class="num">' + pct(full.recall) + '</b> at <b class="num">' + pct(full.precision) + '</b>.' +
+      (final ? ' <a class="more" href="https://github.com/RaYYeR220/sellby/blob/main/eval/RESULTS.md">The full results →</a>' : '');
 
     const res = $('results');
     let html = '';
@@ -119,7 +122,7 @@
     html += have.map(([k, l]) => {
       const b = per[k];
       return '<div class="bucket"><h3>Tokens ' + l + ' old</h3><p class="meta num">' + int(b.n) + ' scored · ' + pct(b.baseRateDead) + ' died within 24 hours · Brier ' + dec(b.ours.brier, 3) +
-        (pend[k] ? ' · ' + int(pend[k]) + ' still waiting for an outcome' : '') +
+        (pend[k] && !final ? ' · ' + int(pend[k]) + ' still waiting for an outcome' : '') +
         (b.ours.holdingUpAlive != null ? ' · ' + pct(b.ours.holdingUpAlive) + ' of ' + int(b.ours.holdingUpN) + ' Holding up calls survived' : '') + '</p>' + table(b) + '</div>';
     }).join('');
     html += '<p class="meta" style="margin-top:18px;font:500 13px/20px var(--ui);color:var(--muted)">Recall: share of the tokens that died that the method flagged. Precision: share of its flags that died. Updated ' + esc(when(s.generatedAt)) + ' UTC.</p>';

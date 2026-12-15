@@ -4,6 +4,8 @@
 
 Live site and scorecard: **https://getsellby.vercel.app** · Android APK: [latest release](https://github.com/RaYYeR220/sellby/releases/latest) · Data by [CoinGecko API](https://www.coingecko.com/en/api)
 
+**In a pre-registered test on 2,638 new Solana tokens, when Sellby said *Likely dead* at 30 minutes old it was right 90.6% of the time and caught 85.2% of the tokens that died a day later. The mint-and-freeze rug checklist flagged none of them.** Model committed on Solana before the test, every call committed hourly; [results](eval/RESULTS.md).
+
 Built from scratch for CoinGecko × Superteam's Long Tail hackathon, December 2026.
 
 ![The home screen with new Solana launches and Sellby's call at 30 minutes; a verdict with the 100 nearest past tokens as dots](docs/screenshots/app.png)
@@ -66,9 +68,19 @@ Each response is kept as a receipt: endpoint, time and the SHA-256 of the body. 
 
 [`eval/PREREGISTRATION.md`](eval/PREREGISTRATION.md) fixes the question, the universe (tokens with at least $5,000 of liquidity 30 minutes after launch), what counts as dead (price at or below 10% of the snapshot, or under $1,000 in the pool, 24 hours later), the methods compared (Sellby, the authority checklist, the full checklist, CoinGecko's GT Score, and always calling it a trap) and the window: **2026-12-11 00:00 to 2026-12-14 12:00 UTC**.
 
-Before the window, the same comparison on earlier data (time-ordered split, tested on 244 tokens at 30 minutes, 64.8% of them dead a day later): Sellby's *Likely dead* caught 79.1% of the tokens that died with 93.3% of its calls right (AUC 0.937); the full checklist caught 4.4% at 26.9%; the authority checklist flagged none, because mint and freeze were revoked on every one; GT Score below 75 flagged 99.6% (AUC 0.283). Details in the pre-registration.
+**Results** ([`eval/RESULTS.md`](eval/RESULTS.md)). 2,638 tokens scored at 30 minutes old, 65.9% of them dead a day later:
 
-The model's hash went on chain on Dec 10 at 19:06 UTC, and every hour of the window followed. Two interruptions during the window, including a 15-hour server outage on Dec 13 to 14, are described in [`PROOF.md`](PROOF.md).
+| Method | Recall | Precision | AUC |
+|---|---|---|---|
+| **Sellby** (Likely dead) | 85.2% | 90.6% | 0.888 |
+| Authority checklist | 0.0% (flagged none) | — | — |
+| Full checklist | 37.6% | 59.5% | — |
+| GT Score below 75 | 97.8% | 65.7% | 0.355 |
+| Always trap | 100% | 65.9% | — |
+
+Tokens Sellby called *Holding up* survived the day 85.8% of the time, against 34.1% of all tokens. The results at 2, 6 and 24 hours, including where the model is weak, are in the results file.
+
+The model's hash went on chain on Dec 10 at 19:06 UTC, before the window, and every hour of the window followed. Two interruptions during the window, including a 15-hour server outage on Dec 13 to 14, are described in [`PROOF.md`](PROOF.md); leaving out the tokens they touched barely moves the numbers.
 
 The live scorecard is at **https://getsellby.vercel.app/scorecard**. To check the commitments yourself:
 

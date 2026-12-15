@@ -20,7 +20,7 @@ To try the share flow: in X, Telegram or a browser, share a pump.fun, DEX Screen
 
 ## 3. Check the claims (2 minutes)
 
-- The test is fixed in [`eval/PREREGISTRATION.md`](eval/PREREGISTRATION.md): universe, outcome, methods compared, window (2026-12-11 00:00 to 2026-12-14 12:00 UTC).
+- The test is fixed in [`eval/PREREGISTRATION.md`](eval/PREREGISTRATION.md): universe, outcome, methods compared, window (2026-12-11 00:00 to 2026-12-14 12:00 UTC). The final numbers, including where the model is weak and what the server outage cost, are in [`eval/RESULTS.md`](eval/RESULTS.md); every call behind them is in [`eval/results/`](eval/results/).
 - The live scorecard and every on-chain commitment, each linked to Solscan: **https://getsellby.vercel.app/scorecard**
 - Recompute the commitments yourself:
 

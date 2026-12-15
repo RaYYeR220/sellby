@@ -33,15 +33,30 @@ for (const f of readdirSync(values.results!).filter((n) => /^snapshots-.*\.jsonl
   }
 }
 
+/** Public RPCs rate-limit bursts: space the calls out and back off on HTTP 429. */
+async function patient<T>(call: () => Promise<T>): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const out = await call();
+      await new Promise((r) => setTimeout(r, 250));
+      return out;
+    } catch (e) {
+      const tooMany = String((e as { context?: { statusCode?: number } }).context?.statusCode ?? (e as Error).message).includes("429");
+      if (!tooMany || attempt >= 6) throw e;
+      await new Promise((r) => setTimeout(r, 1000 * 2 ** attempt));
+    }
+  }
+}
+
 const memos = new Map<string, { memo: string; sig: string }>();
 let before: Signature | undefined;
 for (let page = 0; page < 20; page++) {
-  const sigs = await rpc.getSignaturesForAddress(address(values.wallet!), { limit: 1000, before }).send();
+  const sigs = await patient(() => rpc.getSignaturesForAddress(address(values.wallet!), { limit: 1000, before }).send());
   if (sigs.length === 0) break;
   for (const s of sigs) {
     if (s.err) continue;
     // Read the memo from the transaction itself: RPCs fill the `memo` field above only for the memo program addresses they know.
-    const tx = await rpc.getTransaction(s.signature, { encoding: "json", maxSupportedTransactionVersion: 0 }).send();
+    const tx = await patient(() => rpc.getTransaction(s.signature, { encoding: "json", maxSupportedTransactionVersion: 0 }).send());
     for (const line of tx?.meta?.logMessages ?? []) {
       const hit = /sellby:v1:(model|hour):[^\s"]+/.exec(line);
       if (hit) memos.set(hit[0], { memo: hit[0], sig: s.signature });
